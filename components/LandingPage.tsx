@@ -225,18 +225,18 @@ const LandingPage: React.FC<LandingPageProps> = ({ onEnter, onJoin }) => {
 
       </section>
 
-      <section id="overview" className="bg-white border-y border-slate-200 py-14 md:py-20 px-6 md:px-10">
-        <div className="max-w-5xl mx-auto grid md:grid-cols-2 gap-10 md:gap-16">
-          <div>
-            <h2 className="font-serif text-3xl md:text-4xl text-legal-900 [text-wrap:balance]">Where grown-ups come to settle things.</h2>
-            <p className="mt-4 leading-relaxed text-slate-700">When lawyers bill by the hour, a longer court fight can mean a bigger payday for them and a bigger bill for you. Start here with one decision about the kids, the money or the house.</p>
-          </div>
-          <div>
-            <h2 className="font-serif text-3xl md:text-4xl text-legal-900 [text-wrap:balance]">Leave the child’s play to the children.</h2>
-            <p className="mt-4 leading-relaxed text-slate-700">No scorekeeping. No messages passed through the kids. Tell us what happened, and we’ll help you find the next step.</p>
-          </div>
+      <section id="overview" className="family-photo walk-photo">
+        <div>
+          <h2>What healthy co‑parenting looks like.</h2>
+          <p>You agree on Friday’s pickup before the kids have to ask. You talk about expenses directly. And your kids get to love both parents without taking sides.</p>
+          <p>One of you can go first. Start with one decision.</p>
         </div>
       </section>
+
+      <div className="max-w-3xl mx-auto px-6 pt-12 text-center">
+        <h2 className="font-serif text-3xl md:text-4xl text-legal-900">Where grown-ups come to settle things.</h2>
+        <p className="mt-4 leading-relaxed text-slate-700">When lawyers bill by the hour, a longer court fight can mean a bigger payday for them and a bigger bill for you. Start here with one decision about the kids, the money or the house.</p>
+      </div>
 
       <div className="max-w-5xl mx-auto px-5 md:px-10 pb-14">
         <p className="mx-auto max-w-2xl mt-10 text-center font-serif text-lg md:text-xl text-legal-800 leading-snug [text-wrap:balance]">
@@ -446,20 +446,15 @@ const LandingPage: React.FC<LandingPageProps> = ({ onEnter, onJoin }) => {
       </section>
 
       {/* Act VI — Distinct Closing Conviction */}
-      <section className="bg-white border-t border-slate-200 py-16 md:py-20 px-6 md:px-10">
-        <div className="max-w-4xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-8">
-          <div>
-            <h2 className="font-serif text-2xl md:text-3xl font-bold text-legal-900 tracking-tight [text-wrap:balance] mb-2.5">
-              One of you can go first.
-            </h2>
-            <p className="text-base text-slate-600 max-w-xl leading-relaxed">
-              You can start on your own, even if you never married. Invite the other parent only if it’s safe and allowed.
-            </p>
-          </div>
+      <section className="family-photo play-photo">
+        <div>
+          <h2>Leave the child’s play to the children.</h2>
+          <p>No scorekeeping. No messages passed through the kids. You can start on your own, even if you never married.</p>
+          <p>Invite the other parent only if it’s safe and allowed.</p>
           <button
             type="button"
             onClick={() => enter('dashboard')}
-            className="w-full md:w-auto min-h-[48px] inline-flex items-center justify-center gap-2.5 px-6 py-3.5 bg-brass-600 hover:bg-brass-500 active:scale-[0.98] text-white text-sm font-semibold rounded-md transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer"
+            className="w-full md:w-auto min-h-[48px] inline-flex items-center justify-center gap-2.5 px-6 py-3.5 mt-6 bg-white hover:bg-legal-100 active:scale-[0.98] text-legal-900 text-sm font-semibold rounded-md transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer"
           >
             <span>Open Workspace</span>
             <ArrowRight className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />

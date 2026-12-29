@@ -67,3 +67,40 @@
  .intro-subtitle{margin-bottom:20px}
 }
 @media(max-width:355px){.brand-logo{font-size:16px}}
+
+.family-photo {
+  display: flex;
+  align-items: center;
+  min-height: clamp(460px, 48vw, 780px);
+  padding: 64px max(6vw, (100vw - 1360px) / 2);
+  color: white;
+  background-color: var(--forest);
+  background-image: linear-gradient(var(--direction), #0a211ad9, #0a211a99 38%, transparent 63%), var(--photo);
+  background-position: center 32%;
+  background-size: cover;
+}
+.walk-photo {
+  --photo: url('../assets/brand/together.webp');
+  --direction: to right;
+  background-position: center 18%;
+}
+.play-photo {
+  --photo: url('../assets/brand/play.webp');
+  --direction: to left;
+  justify-content: flex-end;
+}
+.family-photo > div { width: min(42%, 510px); }
+.family-photo h2 { font: 600 clamp(36px, 4.1vw, 64px)/1.04 var(--font-serif); letter-spacing: -.03em; }
+.family-photo p { margin-top: 1rem; font-size: clamp(16px, 1.35vw, 20px); line-height: 1.6; }
+@media (max-width: 800px) {
+  .family-photo {
+    align-items: flex-end;
+    padding: min(70vw, 410px) 24px 38px;
+    background-image: linear-gradient(to bottom, transparent 0%, transparent min(38vw, 240px), var(--forest) min(81vw, 465px)), var(--photo);
+    background-size: 100% 100%, 144% auto;
+    background-position: center, right top;
+    background-repeat: no-repeat;
+  }
+  .play-photo { background-position: center, left top; }
+  .family-photo > div { width: 100%; }
+}
