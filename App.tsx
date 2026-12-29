@@ -10,10 +10,11 @@ import DashboardView from './components/DashboardView';
 import FileManager from './components/FileManager';
 import ResearchTool from './components/ResearchTool';
 import MotionDrafter from './components/MotionDrafter';
-import ChatInterface from './components/ChatInterface';
+import Resolution from './components/Resolution';
 import ProfileSettings from './components/ProfileSettings';
 import Toast, { ToastNotice } from './components/Toast';
-import { ViewMode, CaseFile, UserProfile } from './types';
+import { ViewMode, CaseFile, UserProfile, ChatMessage, Situation } from './types';
+import { SITUATIONS } from './constants';
 import { getProfileCompleteness } from './utils/legalFormatting';
 
 const App: React.FC = () => {
@@ -131,6 +132,40 @@ const App: React.FC = () => {
     localStorage.setItem('hasVisited', 'true');
   };
 
+  // Turns the landing conversation into a case, so the parent never repeats their story.
+  const handleJoin = async (messages: ChatMessage[], situation?: Situation) => {
+    if (!workspace || busy.current) throw new Error('Still saving. Please try again.');
+    if (messages.length || situation) {
+      busy.current = true;
+      try {
+        const { cases, current } = workspace;
+        const untouched =
+          cases.length === 1 &&
+          !current.revision &&
+          !current.files.length &&
+          !Object.entries(current.profile).some(([key, value]) => key !== 'role' && value);
+        const wanted = SITUATIONS.find((s) => s.id === situation)?.caseName ?? 'My family plan';
+        const taken = new Set(cases.map((c) => c.name.toLowerCase()));
+        let name = wanted;
+        for (let n = 2; taken.has(name.toLowerCase()); n++) name = wanted + ' ' + n;
+        const saved = await writeCase({
+          ...(untouched ? current : emptyCase(name)),
+          name,
+          situation,
+          messages,
+        });
+        sessionStorage.setItem('activeCase', saved.id);
+        setWorkspace(await openCases());
+      } catch {
+        throw new Error('Your account is ready, but the conversation could not be saved. Try again.');
+      } finally {
+        busy.current = false;
+      }
+    }
+    handleEnterWorkspace('assistant');
+    if (messages.length) notify('success', 'Your conversation is saved. Pick up where you left off.');
+  };
+
   const handleAcceptDisclaimer = () => {
     setDisclaimerOpen(false);
     localStorage.setItem('disclaimerAccepted', 'true');
@@ -156,7 +191,7 @@ const App: React.FC = () => {
   const profileCompleteness = getProfileCompleteness(userProfile);
 
   if (showLanding) {
-    return <LandingPage onEnter={handleEnterWorkspace} />;
+    return <LandingPage onEnter={handleEnterWorkspace} onJoin={handleJoin} />;
   }
 
   return (
@@ -227,7 +262,7 @@ const App: React.FC = () => {
               />
             )}
             {currentView === 'assistant' && (
-              <ChatInterface files={caseFiles} onUpload={handleUpload} onNotify={notify} />
+              <Resolution go={setCurrentView} files={caseFiles} onUpload={handleUpload} onNotify={notify} />
             )}
             {currentView === 'research' && <ResearchTool onSave={handleUpload} onNotify={notify} />}
             {currentView === 'drafting' && (

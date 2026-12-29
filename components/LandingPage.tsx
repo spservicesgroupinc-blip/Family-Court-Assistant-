@@ -1,10 +1,16 @@
 import React, { useState } from 'react';
+import { flushSync } from 'react-dom';
 import { ArrowRight, ChevronDown } from 'lucide-react';
-import { ViewMode } from '../types';
+import type { ChatMessage, Situation, ViewMode } from '../types';
+import { SITUATIONS } from '../constants';
+import { Costs, Exit } from './FamilyStart';
+import JoinDialog from './JoinDialog';
+import LandingChat, { CHAT_KEY, MessageBox, storedConversation, type Conversation } from './LandingChat';
 import MobileSwipeTrack from './MobileSwipeTrack';
 
 interface LandingPageProps {
   onEnter: (initialView?: ViewMode) => void;
+  onJoin: (messages: ChatMessage[], situation?: Situation) => Promise<void>;
 }
 
 const FAQS = [
@@ -26,16 +32,60 @@ const FAQS = [
   },
 ];
 
-const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
+// Lets the message box travel between the page and the conversation where the browser supports it.
+const glide = (change: () => void) => {
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (still || !document.startViewTransition) change();
+  else document.startViewTransition(() => flushSync(change));
+};
+
+const LandingPage: React.FC<LandingPageProps> = ({ onEnter, onJoin }) => {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [conversation, setConversation] = useState(storedConversation);
+  const [talking, setTalking] = useState(() => conversation.messages.length > 0);
+  const [input, setInput] = useState('');
+  const [picked, setPicked] = useState<Situation>();
+  const [opening, setOpening] = useState<{ text: string } | null>(null);
+  const [chatId, setChatId] = useState(0);
+  const [joining, setJoining] = useState<'register' | 'login' | null>(null);
+  const returning = localStorage.getItem('hasVisited') === 'true';
+  const started = conversation.messages.length > 0 || !!opening;
+
+  const saveConversation = (next: Conversation) => {
+    setConversation(next);
+    sessionStorage.setItem(CHAT_KEY, JSON.stringify(next));
+  };
+  const begin = () => {
+    if (picked) saveConversation({ ...conversation, situation: picked });
+    glide(() => {
+      setOpening({ text: input });
+      setInput('');
+      setTalking(true);
+    });
+  };
+  const reset = () => {
+    sessionStorage.removeItem(CHAT_KEY);
+    setConversation({ messages: [] });
+    setOpening(null);
+    setPicked(undefined);
+    setChatId(chatId + 1);
+    setTalking(false);
+  };
+  // Workspace links ask first-time visitors to create an account.
+  const enter = (view: ViewMode) => (returning ? onEnter(view) : setJoining('register'));
 
   return (
-    <div className="h-full w-full bg-slate-50 font-sans text-slate-900 overflow-y-auto legal-scroll">
+    <div
+      className={`h-full w-full bg-slate-50 font-sans text-slate-900 ${
+        talking ? 'flex flex-col overflow-hidden' : 'overflow-y-auto legal-scroll'
+      }`}
+    >
       {/* Strict 3-Zone Top Bar (56px mobile height = 6.6% of 844px viewport) */}
       <header className="sticky top-0 z-40 bg-legal-900/95 backdrop-blur-sm text-white border-b border-legal-800">
         <div className="max-w-7xl mx-auto px-5 md:px-10 h-14 md:h-16 flex items-center justify-between gap-6 md:gap-8">
           <a
             href="#top"
+            onClick={() => talking && glide(() => setTalking(false))}
             className="font-serif text-lg md:text-xl font-semibold tracking-tight text-white whitespace-nowrap shrink-0"
           >
             SelfRep.AI
@@ -43,8 +93,14 @@ const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
 
           <nav
             aria-label="Primary"
-            className="hidden md:flex items-center gap-8 text-sm font-medium text-legal-200"
+            className={`${talking ? 'hidden' : 'hidden lg:flex'} items-center gap-8 text-sm font-medium text-legal-200`}
           >
+            <a
+              href="#costs"
+              className="hover:text-white underline-offset-4 hover:underline transition-colors whitespace-nowrap shrink-0"
+            >
+              The Cost
+            </a>
             <a
               href="#overview"
               className="hover:text-white underline-offset-4 hover:underline transition-colors whitespace-nowrap shrink-0"
@@ -71,74 +127,140 @@ const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
             </a>
           </nav>
 
-          <div className="shrink-0">
+          <div className="shrink-0 flex items-center gap-4 md:gap-6">
+            <Exit />
             <button
               type="button"
-              onClick={() => onEnter('dashboard')}
+              onClick={() => (returning ? onEnter('dashboard') : setJoining('login'))}
               className="min-h-[40px] px-4 py-2 text-xs md:text-sm font-semibold bg-brass-600 hover:bg-brass-500 active:scale-[0.98] text-white rounded-md transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer"
             >
-              Open Workspace
+              {returning ? 'Open Workspace' : 'Sign in'}
             </button>
           </div>
         </div>
       </header>
 
-      {/* Act I — Mobile-First Editorial Hero */}
-      <section
-        id="top"
-        className="max-w-7xl mx-auto px-6 md:px-10 pt-10 pb-14 md:pt-20 md:pb-24"
-      >
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
-          <div className="lg:col-span-6 flex flex-col justify-center">
-            <p className="text-xs font-medium tracking-wide text-brass-700 mb-3.5">
-              Indiana Family Law · Pro Se Workspace
-            </p>
-            <h1 className="font-serif text-[clamp(2.15rem,4vw,3.5rem)] font-bold text-legal-900 leading-[1.08] tracking-[-0.025em] [text-wrap:balance] mb-5">
-              Families were never meant to be{' '}
-              <span className="text-brass-600">billable hours.</span>
-            </h1>
-            <p className="font-serif text-lg md:text-[21px] text-legal-800 leading-[1.48] max-w-[44ch] mb-4">
-              The home is where civilization begins—yet a billion-dollar litigation industry has
-              learned how to profit from tearing it apart.
-            </p>
-            <p className="text-base text-slate-600 leading-[1.65] max-w-[52ch] mb-7">
-              SelfRep.AI equips Indiana parents with direct Indiana Code research, indexed case
-              evidence, calm settlement offers, and court-ready pro se motions—so you protect your
-              children instead of funding endless conflict.
-            </p>
+      {started && (
+        <React.Fragment key={chatId}>
+        <LandingChat
+          conversation={conversation}
+          onConversation={saveConversation}
+          opening={opening}
+          hidden={!talking}
+          onJoin={() => setJoining('register')}
+          onReset={reset}
+          onNavigate={enter}
+        />
+        </React.Fragment>
+      )}
+      {joining && (
+        <JoinDialog
+          start={joining}
+          situation={conversation.situation}
+          hasConversation={conversation.messages.length > 0}
+          onClose={() => setJoining(null)}
+          onJoined={async (situation) => {
+            await onJoin(conversation.messages, situation);
+            sessionStorage.removeItem(CHAT_KEY);
+          }}
+        />
+      )}
 
-            <div className="flex flex-col sm:flex-row sm:items-center gap-3.5 sm:gap-6">
+      <div hidden={talking}>
+      {/* Act I — The conversation is the front door */}
+      <section id="top" className="max-w-7xl mx-auto px-5 md:px-10 pt-8 pb-14 md:pt-14 md:pb-20">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+          <div className="lg:col-span-8">
+            <h1 className="rise font-serif text-[clamp(2.15rem,4vw,3.5rem)] font-bold text-legal-900 leading-[1.08] tracking-[-0.025em] [text-wrap:balance]">
+              Families were never meant to be billable hours.
+            </h1>
+            <p style={{ '--i': 1 } as React.CSSProperties} className="rise mt-4 mb-6 text-lg md:text-xl text-slate-700 leading-relaxed max-w-[48ch]">
+              Let’s settle this without a longer fight.
+            </p>
+            {started ? (
               <button
                 type="button"
-                onClick={() => onEnter('dashboard')}
-                className="w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center gap-2.5 px-6 py-3 bg-legal-900 hover:bg-legal-800 active:scale-[0.98] text-white text-sm font-semibold rounded-md transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer"
+                onClick={() => glide(() => setTalking(true))}
+                className="min-h-[48px] px-6 py-3 bg-legal-900 hover:bg-legal-800 active:scale-[0.98] text-white text-sm font-semibold rounded-md transition-all duration-150 cursor-pointer"
               >
-                <span>Open Workspace</span>
-                <ArrowRight className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                Return to your conversation
               </button>
-              <a
-                href="#overview"
-                className="min-h-[44px] inline-flex items-center justify-center sm:justify-start text-sm font-medium text-legal-700 hover:text-legal-900 underline underline-offset-4 decoration-legal-300 hover:decoration-legal-700 transition-colors whitespace-nowrap"
-              >
-                See how the incentives work
-              </a>
-            </div>
+            ) : (
+              <>
+                <MessageBox
+                  value={input}
+                  onChange={setInput}
+                  onSend={begin}
+                  label="What’s going on?"
+                  rows={3}
+                />
+                <div
+                  className="mt-3 -mx-5 px-5 md:mx-0 md:px-0 flex md:flex-wrap gap-2 overflow-x-auto md:overflow-visible snap-x scroll-px-5 [scrollbar-width:none]"
+                  role="group" aria-label="Ways to start">
+                  {SITUATIONS.map((s) => (
+                    <button
+                      key={s.id}
+                      type="button"
+                      aria-pressed={picked === s.id}
+                      onClick={() => {
+                        if (!input.trim() || SITUATIONS.some((o) => o.starter === input)) setInput(s.starter);
+                        setPicked(s.id);
+                        document.querySelector<HTMLTextAreaElement>('#top textarea')?.focus();
+                      }}
+                      className="snap-start shrink-0 min-h-11 px-4 text-sm font-medium text-legal-900 bg-white border border-slate-300 hover:border-legal-500 aria-pressed:border-legal-700 aria-pressed:bg-legal-50 rounded-md transition-colors cursor-pointer"
+                    >
+                      {s.label}
+                    </button>
+                  ))}
+                </div>
+                <p className="mt-4 text-sm text-slate-600 max-w-[68ch]">
+                  Free, with no account needed. Nothing goes to the other parent. This is AI, not a lawyer.
+                  Messages go to OpenRouter and its AI providers.
+                </p>
+              </>
+            )}
           </div>
 
-          <aside className="lg:col-span-6 self-center rounded-lg border border-slate-200 bg-white p-8">
-            <h2 className="font-serif text-2xl text-legal-900">Set up your case</h2>
-            <p className="mt-3 mb-5 text-slate-600">Add your court caption and choose your AI model in Case Profile. Free Auto works without live search. GLM Legal uses paid credits and supports web research.</p>
-            <button type="button" onClick={() => onEnter('profile')} className="font-semibold text-legal-800 underline">Open Case Profile</button>
+          <aside style={{ '--i': 5 } as React.CSSProperties} className="rise lg:col-span-4 lg:pl-8 lg:border-l border-slate-300">
+            <p className="font-serif text-4xl md:text-5xl font-bold text-legal-900 tabular-nums leading-tight">
+              $44,000
+              <br />
+              $46,000
+            </p>
+            <p className="mt-3 text-slate-700 leading-relaxed">
+              About what each parent incurred in attorney fees in{' '}
+              <a
+                className="underline underline-offset-4"
+                href="https://public.courts.in.gov/Decisions/api/Document/Opinion?Id=pggxXuhx2vgBZjbsXxuNPk8D-lSNm1cXhJyDXZr5q-qV4goyMhWNgnU2kyNW5jcJ0#page=13"
+                target="_blank"
+                rel="noreferrer"
+              >
+                one Indiana divorce
+              </a>
+              . Every case is different.
+            </p>
+            <a
+              href="#costs"
+              className="mt-2 min-h-11 inline-flex items-center font-semibold text-legal-900 underline underline-offset-4"
+            >
+              Compare your own numbers
+            </a>
+            <p className="mt-6 pt-6 border-t border-slate-300 font-serif text-lg text-legal-800 leading-[1.48]">
+              When lawyers and judges get divorced, how often do they fight over custody or child support in family court?
+            </p>
           </aside>
         </div>
       </section>
+
+      <div className="max-w-5xl mx-auto px-5 md:px-10 pb-14">
+        <Costs />
+      </div>
 
       {/* Act II — Structural Incentives (Distinct argument, mobile horizontal swipe track) */}
       <section id="overview" className="bg-white border-y border-slate-200 py-14 md:py-20 px-6 md:px-10">
         <div className="max-w-7xl mx-auto">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 pb-10 md:pb-14 mb-10 md:mb-14 border-b border-slate-200">
             <div className="lg:col-span-5">
-              <p className="text-xs font-medium text-brass-700 mb-3">The Broken Incentive</p>
               <h2 className="font-serif text-3xl md:text-4xl font-bold text-legal-900 leading-[1.15] tracking-tight [text-wrap:balance]">
                 When division pays the invoices, peace is bad for business.
               </h2>
@@ -167,7 +289,6 @@ const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
                 <h3 className="font-serif text-xl md:text-2xl font-bold text-slate-900">
                   The Extraction Model
                 </h3>
-                <span className="font-mono text-xs text-slate-500 shrink-0">Built to Drag Out</span>
               </div>
               <dl className="divide-y divide-slate-200">
                 <div className="py-4">
@@ -205,7 +326,6 @@ const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
                 <h3 className="font-serif text-xl md:text-2xl font-bold text-legal-900">
                   Prepared Self-Representation
                 </h3>
-                <span className="font-mono text-xs text-brass-700 shrink-0">Built to Resolve</span>
               </div>
               <dl className="divide-y divide-slate-200">
                 <div className="py-4">
@@ -243,7 +363,6 @@ const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
       {/* Act III — Capabilities (Mobile horizontal swipe track -> Desktop asymmetric bento) */}
       <section id="capabilities" className="max-w-7xl mx-auto px-6 md:px-10 py-14 md:py-20">
         <div className="max-w-2xl mb-10 md:mb-14">
-          <p className="text-xs font-medium text-legal-600 mb-3">Inside the Workspace</p>
           <h2 className="font-serif text-3xl md:text-4xl font-bold text-legal-900 tracking-tight [text-wrap:balance]">
             Four disciplines that take the mystery out of Indiana court.
           </h2>
@@ -256,14 +375,57 @@ const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
         >
           <button
             type="button"
-            onClick={() => onEnter('drafting')}
+            onClick={() => enter('assistant')}
             className="w-[82vw] max-w-[330px] md:w-auto md:max-w-none shrink-0 snap-start lg:col-span-7 text-left bg-white border border-slate-200 hover:border-legal-400 active:scale-[0.99] rounded-lg p-6 md:p-8 transition-all group flex flex-col justify-between cursor-pointer"
           >
             <div>
-              <div className="flex items-baseline justify-between gap-4 mb-4">
-                <span className="font-mono text-xs text-brass-700 tabular-nums">01</span>
-                <span className="text-xs text-slate-500">Captions · Allegations · Verification</span>
-              </div>
+              <h3 className="font-serif text-xl md:text-2xl font-bold text-legal-900 mb-3">
+                Conflict Resolution Center
+              </h3>
+              <p className="text-sm md:text-base text-slate-600 leading-relaxed">
+                Keep your kids out of courtroom crossfire. Draft brief, neutral co-parenting replies
+                and structured parenting-time proposals before a dispute ever reaches a docket.
+              </p>
+            </div>
+            <div className="mt-7 pt-4 border-t border-slate-100 flex items-center justify-between text-sm font-semibold text-legal-900">
+              <span>Open Resolution Center</span>
+              <ArrowRight
+                className="w-4 h-4 text-legal-600 group-hover:translate-x-1 transition-transform"
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => enter('research')}
+            className="w-[82vw] max-w-[330px] md:w-auto md:max-w-none shrink-0 snap-start lg:col-span-5 text-left bg-white border border-slate-200 hover:border-legal-400 active:scale-[0.99] rounded-lg p-6 md:p-8 transition-all group flex flex-col justify-between cursor-pointer"
+          >
+            <div>
+              <h3 className="font-serif text-xl md:text-2xl font-bold text-legal-900 mb-3">
+                Indiana Legal Research
+              </h3>
+              <p className="text-sm md:text-base text-slate-600 leading-relaxed">
+                Prepare preliminary Indiana research memos or use paid GLM Legal for web search and source links.
+              </p>
+            </div>
+            <div className="mt-7 pt-4 border-t border-slate-100 flex items-center justify-between text-sm font-semibold text-legal-900">
+              <span>Search Precedent</span>
+              <ArrowRight
+                className="w-4 h-4 text-legal-600 group-hover:translate-x-1 transition-transform"
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => enter('drafting')}
+            className="w-[82vw] max-w-[330px] md:w-auto md:max-w-none shrink-0 snap-start lg:col-span-5 text-left bg-white border border-slate-200 hover:border-legal-400 active:scale-[0.99] rounded-lg p-6 md:p-8 transition-all group flex flex-col justify-between cursor-pointer"
+          >
+            <div>
               <h3 className="font-serif text-xl md:text-2xl font-bold text-legal-900 mb-3">
                 Motion &amp; Pleading Studio
               </h3>
@@ -285,69 +447,10 @@ const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
 
           <button
             type="button"
-            onClick={() => onEnter('research')}
-            className="w-[82vw] max-w-[330px] md:w-auto md:max-w-none shrink-0 snap-start lg:col-span-5 text-left bg-white border border-slate-200 hover:border-legal-400 active:scale-[0.99] rounded-lg p-6 md:p-8 transition-all group flex flex-col justify-between cursor-pointer"
-          >
-            <div>
-              <div className="flex items-baseline justify-between gap-4 mb-4">
-                <span className="font-mono text-xs text-brass-700 tabular-nums">02</span>
-                <span className="text-xs text-slate-500">Indiana Code &amp; Appellate</span>
-              </div>
-              <h3 className="font-serif text-xl md:text-2xl font-bold text-legal-900 mb-3">
-                Indiana Legal Research
-              </h3>
-              <p className="text-sm md:text-base text-slate-600 leading-relaxed">
-                Prepare preliminary Indiana research memos or use paid GLM Legal for web search and source links.
-              </p>
-            </div>
-            <div className="mt-7 pt-4 border-t border-slate-100 flex items-center justify-between text-sm font-semibold text-legal-900">
-              <span>Search Precedent</span>
-              <ArrowRight
-                className="w-4 h-4 text-legal-600 group-hover:translate-x-1 transition-transform"
-                strokeWidth={1.75}
-                aria-hidden="true"
-              />
-            </div>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onEnter('assistant')}
-            className="w-[82vw] max-w-[330px] md:w-auto md:max-w-none shrink-0 snap-start lg:col-span-5 text-left bg-white border border-slate-200 hover:border-legal-400 active:scale-[0.99] rounded-lg p-6 md:p-8 transition-all group flex flex-col justify-between cursor-pointer"
-          >
-            <div>
-              <div className="flex items-baseline justify-between gap-4 mb-4">
-                <span className="font-mono text-xs text-brass-700 tabular-nums">03</span>
-                <span className="text-xs text-slate-500">BIFF Scripts &amp; Mediation</span>
-              </div>
-              <h3 className="font-serif text-xl md:text-2xl font-bold text-legal-900 mb-3">
-                Conflict Resolution Center
-              </h3>
-              <p className="text-sm md:text-base text-slate-600 leading-relaxed">
-                Keep your kids out of courtroom crossfire. Draft brief, neutral co-parenting replies
-                and structured parenting-time proposals before a dispute ever reaches a docket.
-              </p>
-            </div>
-            <div className="mt-7 pt-4 border-t border-slate-100 flex items-center justify-between text-sm font-semibold text-legal-900">
-              <span>Open Resolution Center</span>
-              <ArrowRight
-                className="w-4 h-4 text-legal-600 group-hover:translate-x-1 transition-transform"
-                strokeWidth={1.75}
-                aria-hidden="true"
-              />
-            </div>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onEnter('files')}
+            onClick={() => enter('files')}
             className="w-[82vw] max-w-[330px] md:w-auto md:max-w-none shrink-0 snap-start lg:col-span-7 text-left bg-white border border-slate-200 hover:border-legal-400 active:scale-[0.99] rounded-lg p-6 md:p-8 transition-all group flex flex-col justify-between cursor-pointer"
           >
             <div>
-              <div className="flex items-baseline justify-between gap-4 mb-4">
-                <span className="font-mono text-xs text-brass-700 tabular-nums">04</span>
-                <span className="text-xs text-slate-500">PDF · Word (.docx) · Logs</span>
-              </div>
               <h3 className="font-serif text-xl md:text-2xl font-bold text-legal-900 mb-3">
                 Grounded Case File Repository
               </h3>
@@ -371,9 +474,6 @@ const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
       <section id="process" className="bg-legal-900 text-white py-14 md:py-20 px-6 md:px-10">
         <div className="max-w-7xl mx-auto">
           <div className="max-w-2xl mb-10 md:mb-14">
-            <p className="text-xs font-medium text-brass-300 tracking-wide mb-3">
-              From Overwhelmed to Prepared
-            </p>
             <h2 className="font-serif text-3xl md:text-4xl font-bold tracking-tight [text-wrap:balance]">
               Walk in calmer, clearer, and better prepared than the room expects.
             </h2>
@@ -408,9 +508,6 @@ const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
                   idx > 0 ? 'md:border-l md:border-legal-800 md:pl-8' : ''
                 }`}
               >
-                <p className="font-mono text-sm text-brass-300 tabular-nums mb-3 md:mb-4">
-                  {item.step}
-                </p>
                 <h3 className="font-serif text-xl font-semibold text-white mb-2.5 tracking-[0.01em]">
                   {item.title}
                 </h3>
@@ -426,7 +523,6 @@ const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
       {/* Act V — Honest Answers */}
       <section id="questions" className="max-w-4xl mx-auto px-6 md:px-10 py-14 md:py-20">
         <div className="mb-10 md:mb-12">
-          <p className="text-xs font-medium text-legal-600 mb-3">Plain Answers</p>
           <h2 className="font-serif text-3xl font-bold text-legal-900 tracking-tight">
             What to know before you step inside.
           </h2>
@@ -479,7 +575,7 @@ const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
           </div>
           <button
             type="button"
-            onClick={() => onEnter('dashboard')}
+            onClick={() => enter('dashboard')}
             className="w-full md:w-auto min-h-[48px] inline-flex items-center justify-center gap-2.5 px-6 py-3.5 bg-brass-600 hover:bg-brass-500 active:scale-[0.98] text-white text-sm font-semibold rounded-md transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer"
           >
             <span>Open Workspace</span>
@@ -495,6 +591,7 @@ const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
           <p>Legal information and drafting workspace only — not legal advice.</p>
         </div>
       </footer>
+      </div>
     </div>
   );
 };

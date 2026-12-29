@@ -1,3 +1,5 @@
+import type { Situation } from './types';
+
 export interface MotionPreset {
   label: string;
   topic: string;
@@ -38,20 +40,48 @@ export const RESEARCH_SUGGESTIONS: string[] = [
   'IC 31-16-8-1 substantial change threshold for child support modification',
 ];
 
-export const MEDIATION_STARTERS: { label: string; prompt: string }[] = [
+export const MEDIATION_STARTERS = [
+  { label: 'A difficult text', prompt: 'Help me pause and decide whether to reply to this message: ' },
   {
-    label: 'Draft a BIFF schedule message',
-    prompt:
-      'Help me write a brief, neutral BIFF message to confirm our upcoming holiday exchange times without escalating tension.',
+    label: 'A change of plans',
+    prompt: 'Help me find two options that protect our child’s routine. The scheduling issue is ',
+  },
+  { label: 'A shared expense', prompt: 'Help me raise this expense without blaming the other parent: ' },
+];
+
+export const SITUATIONS: {
+  id: Situation;
+  label: string;
+  detail: string;
+  caseName: string;
+  starter: string;
+}[] = [
+  {
+    id: 'divorced',
+    label: 'Already divorced',
+    detail: 'Something in the arrangement isn’t working.',
+    caseName: 'Updated family plan',
+    starter: 'We’re already divorced, and what isn’t working is ',
   },
   {
-    label: 'Propose make-up parenting time',
-    prompt:
-      'Help me draft a fair, child-focused make-up parenting time proposal.',
+    id: 'divorcing',
+    label: 'Need a divorce',
+    detail: 'We have everything left to settle.',
+    caseName: 'Divorce plan',
+    starter: 'I need a divorce, and what worries me most is ',
   },
   {
-    label: 'Structure a summer calendar',
-    prompt:
-      'Walk me through dividing extended summer parenting time under the Indiana Parenting Time Guidelines.',
+    id: 'unmarried',
+    label: 'Never married',
+    detail: 'We share a child and need a plan.',
+    caseName: 'Parenting plan',
+    starter: 'We were never married but share a child. We need to work out ',
+  },
+  {
+    id: 'conflict',
+    label: 'Stuck in a conflict',
+    detail: 'I want this fight settled.',
+    caseName: 'Conflict resolution',
+    starter: 'We keep fighting about ',
   },
 ];

@@ -136,8 +136,8 @@ export function prepare(
   };
 }
 
-export function recent(history: ChatMessage[]) {
-  let remaining = 9000;
+export function recent(history: ChatMessage[], budget = 9000) {
+  let remaining = budget;
   let start = history.length;
   while (start > 0) {
     remaining -= bytes(history[start - 1].text) + 100;

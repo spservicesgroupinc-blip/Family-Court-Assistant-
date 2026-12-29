@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useState } from 'react';
+import Sheet from './Sheet';
 import {
   LayoutGrid,
   MessageSquare,
@@ -8,6 +9,8 @@ import {
   UserCheck,
   ShieldAlert,
   ArrowUpRight,
+  Menu,
+  X,
 } from 'lucide-react';
 import { ViewMode } from '../types';
 
@@ -42,6 +45,9 @@ const Sidebar: React.FC<SidebarProps> = ({
   onOpenDisclaimer,
   onReturnHome,
 }) => {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const tabs = NAV_ITEMS.filter((item) => ['dashboard', 'assistant', 'files'].includes(item.id));
+  const elsewhere = !tabs.some((item) => item.id === currentView);
   return (
     <>
       {/* Desktop / Tablet Sidebar */}
@@ -142,7 +148,7 @@ const Sidebar: React.FC<SidebarProps> = ({
         aria-label="Mobile workspace navigation"
         className="md:hidden fixed bottom-0 left-0 right-0 h-[60px] bg-legal-900 text-legal-300 flex items-center justify-around px-1 z-40 border-t border-legal-800 pb-[env(safe-area-inset-bottom)] no-print"
       >
-        {NAV_ITEMS.map((item) => {
+        {tabs.map((item) => {
           const Icon = item.icon;
           const isActive = currentView === item.id;
           return (
@@ -151,18 +157,96 @@ const Sidebar: React.FC<SidebarProps> = ({
               type="button"
               onClick={() => onViewChange(item.id)}
               aria-current={isActive ? 'page' : undefined}
-              className={`flex flex-col items-center justify-center min-w-[44px] min-h-[44px] px-1.5 rounded-md transition-colors cursor-pointer ${
+              className={`flex flex-col items-center justify-center flex-1 min-h-[52px] px-1.5 rounded-md transition-colors cursor-pointer ${
                 isActive ? 'text-brass-300' : 'text-legal-300 hover:text-white'
               }`}
             >
               <Icon className="w-[18px] h-[18px] mb-1" strokeWidth={isActive ? 2 : 1.5} aria-hidden="true" />
-              <span className="text-[10px] font-medium leading-none whitespace-nowrap">
+              <span className="text-xs font-medium leading-none whitespace-nowrap">
                 {item.shortLabel}
               </span>
             </button>
           );
         })}
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          aria-expanded={menuOpen}
+          onClick={() => setMenuOpen(true)}
+          className={`flex flex-col items-center justify-center flex-1 min-h-[52px] px-1.5 rounded-md transition-colors cursor-pointer ${
+            elsewhere ? 'text-brass-300' : 'text-legal-300 hover:text-white'
+          }`}
+        >
+          <Menu className="w-[18px] h-[18px] mb-1" strokeWidth={elsewhere ? 2 : 1.5} aria-hidden="true" />
+          <span className="text-xs font-medium leading-none">Menu</span>
+        </button>
       </nav>
+
+      {menuOpen && (
+        <Sheet side="right" label="Menu" onClose={() => setMenuOpen(false)}>
+          {(close) => (
+            <div className="min-h-full flex flex-col bg-legal-900 text-white p-4">
+              <div className="flex items-center justify-between pl-3 mb-4">
+                <span className="font-serif text-lg font-semibold">SelfRep.AI</span>
+                <button
+                  type="button"
+                  aria-label="Close menu"
+                  onClick={close}
+                  className="size-11 inline-flex items-center justify-center rounded-full text-legal-200 hover:bg-legal-800 cursor-pointer"
+                >
+                  <X className="w-5 h-5" aria-hidden="true" />
+                </button>
+              </div>
+              <nav aria-label="All workspace pages" className="space-y-1">
+                {NAV_ITEMS.map((item, i) => {
+                  const Icon = item.icon;
+                  const isActive = currentView === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      aria-current={isActive ? 'page' : undefined}
+                      style={{ '--i': i + 2 } as React.CSSProperties}
+                      onClick={() => {
+                        onViewChange(item.id);
+                        close();
+                      }}
+                      className={`rise w-full min-h-12 flex items-center gap-3.5 px-3 rounded-md text-base font-medium text-left transition-colors cursor-pointer ${
+                        isActive ? 'bg-legal-800 text-white' : 'text-legal-200 hover:bg-legal-800/60'
+                      }`}
+                    >
+                      <Icon className="w-5 h-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                      <span>{item.label}</span>
+                      {item.id === 'files' && filesCount > 0 && (
+                        <span className="ml-auto text-sm text-legal-300 tabular-nums">{filesCount}</span>
+                      )}
+                    </button>
+                  );
+                })}
+              </nav>
+              <div className="mt-auto pt-4 border-t border-legal-800">
+                <button
+                  type="button"
+                  onClick={() => {
+                    close();
+                    onOpenDisclaimer();
+                  }}
+                  className="w-full min-h-11 px-3 text-left text-sm text-legal-200 rounded-md hover:bg-legal-800/60 cursor-pointer"
+                >
+                  Legal disclaimer
+                </button>
+                <button
+                  type="button"
+                  onClick={onReturnHome}
+                  className="w-full min-h-11 px-3 text-left text-sm text-legal-200 rounded-md hover:bg-legal-800/60 cursor-pointer"
+                >
+                  Landing page
+                </button>
+              </div>
+            </div>
+          )}
+        </Sheet>
+      )}
     </>
   );
 };

@@ -1,4 +1,4 @@
-export type Run = { signal: AbortSignal; report: (message: string) => void };
+export type Run = { signal: AbortSignal; report: (message: string) => void; onText?: (text: string) => void };
 export async function readStream(response: Response, run: Run, stage: string) {
   const reader = response.body?.pipeThrough(new TextDecoderStream()).getReader();
   if (!reader) throw new Error('No response stream.');
@@ -43,6 +43,7 @@ export async function readStream(response: Response, run: Run, stage: string) {
           last = Date.now();
         }
       }
+      if (text) run.onText?.(text);
       if (chunk.done) break;
     }
   } finally {

@@ -47,12 +47,32 @@ export interface CaseNote {
   quote?: string;
   confirmed: boolean;
 }
+export type Situation = 'divorced' | 'divorcing' | 'unmarried' | 'conflict';
 export interface Workspace {
   id: string;
   name: string;
+  situation?: Situation;
   revision: number;
   files: CaseFile[];
   profile: UserProfile;
   notes: CaseNote[];
   messages: ChatMessage[];
+}
+
+export interface Room {
+  id: string;
+  owner: string;
+  guest: string;
+  title: string;
+  state: 'pending' | 'active' | 'revoked' | 'declined' | 'closed';
+  expires: number;
+  revision: number;
+  messages: { by: string; text: string; at: number }[];
+  consents: string[];
+  terms: { by: string; text: string }[];
+  draft: string;
+  version: number;
+  approvals: string[];
+  agreements: { version: number; text: string; at: number }[];
+  suggestion: string;
 }
