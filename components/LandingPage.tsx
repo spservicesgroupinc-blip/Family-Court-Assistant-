@@ -21,6 +21,10 @@ interface LandingPageProps {
 
 const FAQS = [
   {
+    q: 'Can we get divorced without going to court?',
+    a: 'Every Indiana divorce is filed with a court, and a judge has to approve your agreement. But it doesn’t have to be a fight. If you agree on everything and both sign a waiver, a judge may finish it without a final hearing once 60 days have passed since filing. If there is abuse, threats or hidden money, asking a court for protection may be the right choice.',
+  },
+  {
     q: 'Can I start without the other parent?',
     a: 'Yes. You can work on a reply or proposal yourself, including if you never married. You choose what to share.',
   },
@@ -181,15 +185,18 @@ const LandingPage: React.FC<LandingPageProps> = ({ onEnter, onJoin }) => {
       <div hidden={talking}>
       {/* Act I — The conversation is the front door */}
       <PhotoSection id="top" photo={playPhoto} words="right" className="play-photo" first>
-        <h1>Leave the child’s play to the children.</h1>
-        <p>No scorekeeping. No messages passed through the kids. You can start on your own, even if you never married.</p>
-        <p>Invite the other parent only if it’s safe and allowed.</p>
+        <h1>Grown ups don’t fight it out in court.</h1>
+        <p>Settle the kids, the money and the house together. Leave the child’s play to the children.</p>
         <button
           type="button"
-          onClick={() => enter('dashboard')}
+          onClick={() => {
+            if (started) return glide(() => setTalking(true));
+            document.querySelector('#start')?.scrollIntoView();
+            document.querySelector<HTMLTextAreaElement>('#start textarea')?.focus({ preventScroll: true });
+          }}
           className="w-full md:w-auto min-h-[48px] inline-flex items-center justify-center gap-2.5 px-6 py-3.5 mt-6 bg-white hover:bg-legal-100 active:scale-[0.98] text-legal-900 text-sm font-semibold rounded-md transition-all duration-150 whitespace-nowrap cursor-pointer"
         >
-          <span>Open Workspace</span>
+          <span>{started ? 'Return to your conversation' : 'Talk it through'}</span>
           <ArrowRight className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
         </button>
         <a href="#start" className="photo-next" aria-label="Go to the free AI chat">
@@ -204,7 +211,7 @@ const LandingPage: React.FC<LandingPageProps> = ({ onEnter, onJoin }) => {
             <h2 className="intro-title">
               Why get divorced <span>just to keep fighting?</span>
             </h2>
-            <p className="intro-subtitle">Let the kids be the kids. We’ll help you two settle the rest and move on.</p>
+            <p className="intro-subtitle">Tell the AI what’s going on. It asks the questions and helps you settle one thing at a time. Free, no account needed.</p>
             {started ? (
               <button
                 type="button"

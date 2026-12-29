@@ -46,7 +46,7 @@ export function Safety({ go, expanded = false }: { go: Navigate; expanded?: bool
   );
 }
 const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
-export function Costs() {
+export function Costs({ id = 'costs' }: { id?: string } = {}) {
   const [values, set] = useState(['', '', '', '', '', '']);
   const totals = [0, 3].map((i) => {
     const [rate, hours, other] = values.slice(i, i + 3).map(Number);
@@ -57,7 +57,7 @@ export function Costs() {
       : null;
   });
   return (
-    <section id="costs" className="bg-white rounded-lg p-5 md:p-8 border border-slate-200 my-6">
+    <section id={id} className="bg-white rounded-lg p-5 md:p-8 border border-slate-200 my-6">
       <h2 className="font-serif text-2xl text-legal-900 font-semibold">Families were never meant to be billable hours.</h2>
       <p className="text-sm text-slate-600 mt-3 max-w-2xl">
         When work is billed by the hour, every round of letters, calls and hearings can add to the bill. In{' '}
@@ -132,11 +132,11 @@ export function Costs() {
           style={{ '--i': 8 } as React.CSSProperties}
           aria-live="polite"
         >
-          Negotiating would cost{' '}
-          <strong>
-            {money.format(Math.abs(totals[0] - totals[1]))} {totals[0] >= totals[1] ? 'less' : 'more'}
-          </strong>{' '}
-          under your assumptions. This estimate cannot predict what you’ll save.
+          {totals[0] === totals[1] ? 'Both paths cost the same' : (
+            <>Negotiating would cost <strong>
+              {money.format(Math.abs(totals[0] - totals[1]))} {totals[0] > totals[1] ? 'less' : 'more'}
+            </strong></>
+          )} under your assumptions. This estimate cannot predict what you’ll save.
         </p>
       )}
     </section>
