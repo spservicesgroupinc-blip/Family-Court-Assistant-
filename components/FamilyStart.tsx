@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
-import { LifeBuoy } from 'lucide-react';
+import { LifeBuoy, LogOut } from 'lucide-react';
 import type { ViewMode } from '../types';
 
 type Navigate = (v: ViewMode) => void;
-export function Exit() {
+export function Exit({ icon = false }: { icon?: boolean } = {}) {
   return (
     <button
       type="button"
@@ -13,6 +13,7 @@ export function Exit() {
         location.replace('https://www.weather.gov/');
       }}
     >
+      {icon && <LogOut size={18} aria-hidden="true" />}
       Quick exit
     </button>
   );

@@ -1,27 +1,53 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createServer } from 'node:http';
-import { once } from 'node:events';
-import { resolutionServer } from './resolution.ts';
+import { PGlite } from '@electric-sql/pglite';
+import { resolutionHandler } from './resolution.ts';
+import { createStore, type Sql } from './store.ts';
+import { sqlite } from './sqlite.ts';
 
-test('shared issues enforce membership, consent, invitation and version boundaries', async () => {
-  const api = resolutionServer('', ':memory:');
-  const server = createServer((req, res) => api.handle(req, res, () => res.writeHead(404).end()));
-  server.listen(0, '127.0.0.1');
-  await once(server, 'listening');
-  const address = server.address();
-  if (!address || typeof address === 'string') throw Error();
-  const origin = 'http://127.0.0.1:' + address.port;
-  async function call(session: string, action: string, body: object = {}, status = 200) {
-    const r = await fetch(origin + '/api/resolution', {
-      method: 'POST',
-      headers: { origin, Authorization: 'Bearer ' + session, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action, ...body }),
-    });
+const origin = 'https://demo.test';
+const databases: Record<string, () => Promise<{ sql: Sql; close: () => unknown }>> = {
+  sqlite: () => sqlite(':memory:'),
+  postgres: async () => {
+    const db = new PGlite();
+    return { sql: async (text, params) => (await db.query(text, params)).rows, close: () => db.close() };
+  },
+};
+
+function client(handle: (r: Request) => Promise<Response>) {
+  return async (session: string, action: string, body: object = {}, status = 200) => {
+    const r = await handle(
+      new Request(origin + '/api/resolution', {
+        method: 'POST',
+        headers: { origin, 'X-Session': session, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action, ...body }),
+      }),
+    );
     const data = await r.json();
     assert.equal(r.status, status, action + ' ' + (data.error || ''));
     return data;
-  }
+  };
+}
+
+for (const [kind, openDatabase] of Object.entries(databases)) {
+  const setup = async (key = '') => {
+    const database = await openDatabase();
+    const store = createStore(database.sql);
+    // Two handlers over one database stand in for two server instances.
+    const make = () =>
+      client(
+        resolutionHandler({
+          key,
+          store,
+          trusted: (r) => r.headers.get('origin') === origin,
+          caller: () => crypto.randomUUID(),
+        }),
+      );
+    return { store, close: database.close, call: make(), elsewhere: make() };
+  };
+
+  test(kind + ': shared issues enforce membership, consent, invitation and version boundaries', async () => {
+    const { call, close } = await setup();
   try {
     const register = async (name: string) =>
       (await call('', 'register', { name, password: crypto.randomUUID() })).session;
@@ -67,7 +93,86 @@ test('shared issues enforce membership, consent, invitation and version boundari
     await call(a, 'logout');
     await call(a, 'list', {}, 401);
   } finally {
-    server.close();
-    api.close();
+    await close();
   }
-});
+  });
+
+  test(kind + ': two parents on different servers negotiate, and changes stop the AI', async () => {
+    const { call, elsewhere, close } = await setup('test-key');
+    const realFetch = globalThis.fetch;
+    try {
+      const password = crypto.randomUUID();
+      const a = (await call('', 'register', { name: 'parent-a', password })).session;
+      const b = (await elsewhere('', 'register', { name: 'parent-b', password })).session;
+      await call('', 'register', { name: 'parent-a', password }, 400);
+      await call('', 'login', { name: 'parent-a', password: crypto.randomUUID() }, 401);
+      await elsewhere('', 'login', { name: 'parent-a', password });
+
+      const { room, code } = await call(a, 'invite', { guest: 'parent-b', title: 'Summer', safe: true });
+      await elsewhere(b, 'accept', { code, safe: true });
+      const latest = async () => (await call(a, 'list')).rooms[0];
+      const id = room.id;
+      const go = async (who: typeof call, s: string, action: string, body = {}, status = 200) =>
+        who(s, action, { id, revision: (await latest()).revision, ...body }, status);
+      await go(call, a, 'consent');
+      await go(elsewhere, b, 'consent');
+      await go(call, a, 'terms', { text: 'Two weeks in June' });
+      await go(elsewhere, b, 'terms', { text: 'Two weeks in July' });
+
+      let sent = '';
+      const reply = () =>
+        Response.json({ choices: [{ finish_reason: 'stop', message: { content: 'Split the summer.' } }] });
+      globalThis.fetch = async (_url, init) => ((sent = String(init!.body)), reply());
+      await go(elsewhere, b, 'suggest');
+      assert.equal((await latest()).suggestion, 'Split the summer.');
+      assert.match(sent, /June/);
+      assert.doesNotMatch(sent, /parent-a|parent-b|Summer/);
+
+      // A withdraws on one server while the comparison B started runs on another.
+      let begun = () => {};
+      const started = new Promise<void>((resolve) => (begun = resolve));
+      globalThis.fetch = (_url, init) =>
+        new Promise<Response>((_, reject) => {
+          init!.signal!.addEventListener('abort', () => reject(init!.signal!.reason));
+          begun();
+        });
+      const running = go(elsewhere, b, 'suggest', {}, 409);
+      await started;
+      await go(call, a, 'suggest', {}, 400);
+      await call(a, 'withdraw', { id });
+      await running;
+      const after = await latest();
+      assert.equal(after.suggestion, '');
+      assert.deepEqual(after.terms, []);
+
+      // Two saves of the same version: one wins, the other is told to review.
+      const { revision } = await latest();
+      const results = await Promise.allSettled([
+        call(a, 'message', { id, revision, text: 'one' }),
+        elsewhere(b, 'message', { id, revision, text: 'two' }),
+      ]);
+      assert.equal(results.filter((r) => r.status === 'fulfilled').length, 1);
+      assert.equal((await latest()).messages.length, 1);
+    } finally {
+      globalThis.fetch = realFetch;
+      await close();
+    }
+  });
+
+  test(kind + ': limits count, block and reset', async () => {
+    const { store, call, close } = await setup();
+    try {
+      assert.deepEqual(
+        [await store.allow('x', 2, 60000), await store.allow('x', 2, 60000), await store.allow('x', 2, 60000)],
+        [true, true, false],
+      );
+      assert.equal(await store.allow('y', 1, -1), true);
+      assert.equal(await store.allow('y', 1, -1), true);
+      for (let i = 0; i < 10; i++)
+        await call('', 'login', { name: 'nobody', password: 'x'.repeat(12) }, 401);
+      await call('', 'login', { name: 'nobody', password: 'x'.repeat(12) }, 429);
+    } finally {
+      await close();
+    }
+  });
+}

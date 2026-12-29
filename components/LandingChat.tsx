@@ -31,6 +31,7 @@ export function MessageBox({
   busy = false,
   label,
   rows = 2,
+  welcome = false,
 }: {
   value: string;
   onChange: (text: string) => void;
@@ -38,17 +39,18 @@ export function MessageBox({
   busy?: boolean;
   label: string;
   rows?: number;
+  welcome?: boolean;
 }) {
   const [notice, setNotice] = useState('');
   return (
     <form
-      className="message-box"
+      className="message-box text-left"
       onSubmit={(e) => {
         e.preventDefault();
         if (value.trim() && !busy) onSend();
       }}
     >
-      <div className="bg-white border border-slate-300 focus-within:border-legal-600 rounded-3xl p-2.5 transition-colors">
+      <div className={welcome ? 'intro-chat' : 'bg-white border border-slate-300 focus-within:border-legal-600 rounded-3xl p-2.5 transition-colors'}>
         <textarea
           aria-label={label}
           placeholder={label}

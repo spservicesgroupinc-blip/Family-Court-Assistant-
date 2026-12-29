@@ -12,12 +12,12 @@ let session = '',
 async function api(action: string, data: Data = {}) {
   const response = await fetch('/api/resolution', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + session },
+    headers: { 'Content-Type': 'application/json', 'X-Session': session },
     body: JSON.stringify({ ...data, action }),
   });
   const result = await response.json().catch(() => null);
   if (!response.ok || !result)
-    throw new Error(result?.error || 'Shared service unavailable. Check the local server.');
+    throw new Error(result?.error || 'Shared conversations are unavailable right now. Try again shortly.');
   return result;
 }
 
@@ -455,7 +455,7 @@ export default function Shared({ go }: { go: Go }) {
             <h2>{register ? 'Create your own account' : 'Sign in to shared conversations'}</h2>
             <p>
               Use separate browser profiles or devices. Private case files and coaching are stored in this
-              browser outside of shared accounts. These accounts work on this server only. No email or
+              browser outside of shared accounts. Shared messages and proposals are stored on the app’s server. No email or
               password recovery.
             </p>
             <label>

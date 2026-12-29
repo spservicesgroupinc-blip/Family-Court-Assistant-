@@ -92,7 +92,7 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({ profile, onSave, onNo
             </button>
           </div>
           <p className="mt-3 text-xs text-slate-600">
-            {configured === null ? 'Checking server settings…' : configured ? 'Server key configured.' : 'Server key missing. Set OPENROUTER_API_KEY in .env.local. A temporary key clears on refresh.'} AI requests send prompts and relevant case data to OpenRouter and its
+            {configured === null ? 'Checking server settings…' : configured ? 'Server key configured.' : 'Server key missing. Set OPENROUTER_API_KEY on the server. A temporary key clears on refresh.'} AI requests send prompts and relevant case data to OpenRouter and its
             providers.
             {ai.model === FREE
               ? ' Free Auto uses free models without live search.'

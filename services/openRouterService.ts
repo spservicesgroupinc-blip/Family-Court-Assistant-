@@ -141,7 +141,7 @@ async function complete(
       }
       if (response.status === 428 || (!key && response.status === 404))
         throw new Error(
-          'Configure OPENROUTER_API_KEY in .env.local or use a temporary key in Case Profile.',
+          'The AI is not connected yet. Set OPENROUTER_API_KEY on the server or use a temporary key in Case Profile.',
         );
       if (response.status === 401)
         throw new Error(
@@ -149,7 +149,7 @@ async function complete(
         );
       if (response.status === 402)
         throw new Error('Insufficient credits. Check your balance or select Free Auto.');
-      if (response.status === 429) throw new Error('OpenRouter rate limit reached. Wait before retrying.');
+      if (response.status === 429) throw new Error('The AI is busy or its limit was reached. Wait a minute, then try again.');
       if ([400, 413].includes(response.status))
         throw new Error('Request rejected. Try fewer sources or a shorter question.');
       throw new Error('OpenRouter could not complete the request (HTTP ' + response.status + ').');

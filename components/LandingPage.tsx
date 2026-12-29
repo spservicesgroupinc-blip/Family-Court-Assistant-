@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { flushSync } from 'react-dom';
-import { ArrowRight, ChevronDown } from 'lucide-react';
+import './landing-brand.css';
+import { ArrowRight, ChevronDown, Sprout } from 'lucide-react';
 import type { ChatMessage, Situation, ViewMode } from '../types';
 import { SITUATIONS } from '../constants';
 import { Costs, Exit } from './FamilyStart';
@@ -24,7 +25,7 @@ const FAQS = [
   },
   {
     q: 'Where are my case files and personal details stored?',
-    a: 'Your browser stores files, drafts and profile details locally. AI requests send prompts and case information to OpenRouter and its providers. Paid web searches may also send queries to search providers.',
+    a: 'Your browser stores files, drafts, private chats and profile details locally. Your account and anything you share with the other parent are stored on our server. AI requests send prompts and case information to OpenRouter and its providers. Paid web searches may also send queries to search providers.',
   },
   {
     q: 'Which Indiana authorities does the workspace reference?',
@@ -76,19 +77,19 @@ const LandingPage: React.FC<LandingPageProps> = ({ onEnter, onJoin }) => {
 
   return (
     <div
-      className={`h-full w-full bg-slate-50 font-sans text-slate-900 ${
+      className={`landing-brand h-full w-full text-slate-900 ${
         talking ? 'flex flex-col overflow-hidden' : 'overflow-y-auto legal-scroll'
       }`}
     >
-      {/* Strict 3-Zone Top Bar (56px mobile height = 6.6% of 844px viewport) */}
-      <header className="sticky top-0 z-40 bg-legal-900/95 backdrop-blur-sm text-white border-b border-legal-800">
-        <div className="max-w-7xl mx-auto px-5 md:px-10 h-14 md:h-16 flex items-center justify-between gap-6 md:gap-8">
+      <header className="brand-header">
+        <div className="brand-bar">
           <a
             href="#top"
             onClick={() => talking && glide(() => setTalking(false))}
-            className="font-serif text-lg md:text-xl font-semibold tracking-tight text-white whitespace-nowrap shrink-0"
+            className="brand-logo"
           >
-            SelfRep.AI
+            <img alt="" src={new URL('../assets/brand/column.svg', import.meta.url).href} />
+            <span>SelfRep.AI</span>
           </a>
 
           <nav
@@ -127,14 +128,13 @@ const LandingPage: React.FC<LandingPageProps> = ({ onEnter, onJoin }) => {
             </a>
           </nav>
 
-          <div className="shrink-0 flex items-center gap-4 md:gap-6">
-            <Exit />
+          <div className="brand-actions">
+            <Exit icon />
             <button
               type="button"
               onClick={() => (returning ? onEnter('dashboard') : setJoining('login'))}
-              className="min-h-[40px] px-4 py-2 text-xs md:text-sm font-semibold bg-brass-600 hover:bg-brass-500 active:scale-[0.98] text-white rounded-md transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer"
             >
-              {returning ? 'Open Workspace' : 'Sign in'}
+              {returning ? <><span className="return-label">Open </span>Workspace</> : 'Sign in'}
             </button>
           </div>
         </div>
@@ -168,15 +168,13 @@ const LandingPage: React.FC<LandingPageProps> = ({ onEnter, onJoin }) => {
 
       <div hidden={talking}>
       {/* Act I — The conversation is the front door */}
-      <section id="top" className="max-w-7xl mx-auto px-5 md:px-10 pt-8 pb-14 md:pt-14 md:pb-20">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-          <div className="lg:col-span-8">
-            <h1 className="rise font-serif text-[clamp(2.15rem,4vw,3.5rem)] font-bold text-legal-900 leading-[1.08] tracking-[-0.025em] [text-wrap:balance]">
-              Families were never meant to be billable hours.
+      <section id="top" className="max-w-4xl mx-auto px-4 md:px-8 pb-8 text-center">
+        <div className="intro-wrap">
+          <div className="intro-content">
+            <div className="intro-tag"><Sprout size={20} strokeWidth={1.7} aria-hidden="true" />Indiana Family Court Resource</div>
+            <h1 className="intro-title rise">
+              Let’s figure this out without{' '}<br className="hidden md:block" />spending <span>thousands in legal fees.</span>
             </h1>
-            <p style={{ '--i': 1 } as React.CSSProperties} className="rise mt-4 mb-6 text-lg md:text-xl text-slate-700 leading-relaxed max-w-[48ch]">
-              Let’s settle this without a longer fight.
-            </p>
             {started ? (
               <button
                 type="button"
@@ -192,10 +190,19 @@ const LandingPage: React.FC<LandingPageProps> = ({ onEnter, onJoin }) => {
                   onChange={setInput}
                   onSend={begin}
                   label="What’s going on?"
+                  welcome
                   rows={3}
                 />
+                <p className="intro-notice mt-3 font-medium [text-wrap:balance]">
+                  Not legal advice · Messages go to OpenRouter and its AI providers.
+                </p>
+              </>
+            )}
+          </div>
+        </div>
+        {!started && (
                 <div
-                  className="mt-3 -mx-5 px-5 md:mx-0 md:px-0 flex md:flex-wrap gap-2 overflow-x-auto md:overflow-visible snap-x scroll-px-5 [scrollbar-width:none]"
+                  className="grid grid-cols-2 sm:flex sm:flex-wrap sm:justify-center gap-2 max-w-md sm:max-w-none mx-auto"
                   role="group" aria-label="Ways to start">
                   {SITUATIONS.map((s) => (
                     <button
@@ -207,49 +214,17 @@ const LandingPage: React.FC<LandingPageProps> = ({ onEnter, onJoin }) => {
                         setPicked(s.id);
                         document.querySelector<HTMLTextAreaElement>('#top textarea')?.focus();
                       }}
-                      className="snap-start shrink-0 min-h-11 px-4 text-sm font-medium text-legal-900 bg-white border border-slate-300 hover:border-legal-500 aria-pressed:border-legal-700 aria-pressed:bg-legal-50 rounded-md transition-colors cursor-pointer"
+                      className="min-h-11 px-2 sm:px-4 text-sm font-medium text-legal-900 bg-white border border-slate-300 hover:border-legal-500 aria-pressed:border-legal-700 aria-pressed:bg-legal-50 rounded-full transition-colors cursor-pointer"
                     >
                       {s.label}
                     </button>
                   ))}
                 </div>
-                <p className="mt-4 text-sm text-slate-600 max-w-[68ch]">
-                  Free, with no account needed. Nothing goes to the other parent. This is AI, not a lawyer.
-                  Messages go to OpenRouter and its AI providers.
-                </p>
-              </>
-            )}
-          </div>
+        )}
 
-          <aside style={{ '--i': 5 } as React.CSSProperties} className="rise lg:col-span-4 lg:pl-8 lg:border-l border-slate-300">
-            <p className="font-serif text-4xl md:text-5xl font-bold text-legal-900 tabular-nums leading-tight">
-              $44,000
-              <br />
-              $46,000
-            </p>
-            <p className="mt-3 text-slate-700 leading-relaxed">
-              About what each parent incurred in attorney fees in{' '}
-              <a
-                className="underline underline-offset-4"
-                href="https://public.courts.in.gov/Decisions/api/Document/Opinion?Id=pggxXuhx2vgBZjbsXxuNPk8D-lSNm1cXhJyDXZr5q-qV4goyMhWNgnU2kyNW5jcJ0#page=13"
-                target="_blank"
-                rel="noreferrer"
-              >
-                one Indiana divorce
-              </a>
-              . Every case is different.
-            </p>
-            <a
-              href="#costs"
-              className="mt-2 min-h-11 inline-flex items-center font-semibold text-legal-900 underline underline-offset-4"
-            >
-              Compare your own numbers
-            </a>
-            <p className="mt-6 pt-6 border-t border-slate-300 font-serif text-lg text-legal-800 leading-[1.48]">
-              When lawyers and judges get divorced, how often do they fight over custody or child support in family court?
-            </p>
-          </aside>
-        </div>
+          <p className="mx-auto max-w-2xl mt-9 md:mt-12 border-t border-slate-200 pt-6 font-serif text-lg md:text-xl text-legal-800 leading-snug [text-wrap:balance]">
+            When lawyers and judges get divorced, how often do they fight over custody or child support in family court?
+          </p>
       </section>
 
       <div className="max-w-5xl mx-auto px-5 md:px-10 pb-14">

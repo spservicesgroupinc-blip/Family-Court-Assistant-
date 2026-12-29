@@ -1,95 +1,65 @@
-import { resolutionServer } from './resolution';
-import type { Connect, Plugin } from 'vite';
+import type { Connect, Plugin, ViteDevServer, PreviewServer } from 'vite';
 import { loadEnv } from 'vite';
+import { mkdirSync } from 'node:fs';
+import { homedir } from 'node:os';
+import path from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import { Readable } from 'node:stream';
+import { aiHandler } from './ai';
+import { resolutionHandler } from './resolution';
+import { createStore } from './store';
+import { sqlite } from './sqlite';
 
-export function localOpenRouter(): Plugin {
-  let key = '';
-  const handle: Connect.NextHandleFunction = async (req, res, next) => {
-    if (req.url !== '/api/openrouter') return next();
+type Handler = (request: Request) => Promise<Response>;
+const LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i;
+const LOOPBACK = ['127.0.0.1', '::1', '::ffff:127.0.0.1'];
+
+/** Lets the development server run the same handlers that run online. */
+function serve(url: string, handler: Handler): Connect.NextHandleFunction {
+  return async (req, res, next) => {
+    if (req.url !== url) return next();
     const host = req.headers.host ?? '';
-    res.setHeader('Cache-Control', 'no-store');
-    if (
-      !/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i.test(host) ||
-      !['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress ?? '')
-    ) {
+    if (!LOCAL.test(host) || !LOOPBACK.includes(req.socket.remoteAddress ?? '')) {
       res.writeHead(403).end();
-      return;
-    }
-    if (req.method === 'GET') {
-      res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ configured: !!key }));
-      return;
-    }
-    if (
-      req.method !== 'POST' ||
-      req.headers.origin !== 'http://' + host ||
-      req.headers['content-type'] !== 'application/json'
-    ) {
-      res.writeHead(403).end();
-      return;
-    }
-    if (!key) {
-      res.writeHead(428).end();
       return;
     }
     const abort = new AbortController();
     res.on('close', () => abort.abort());
     try {
-      const chunks: Buffer[] = [];
-      let size = 0;
-      for await (const chunk of req) {
-        size += chunk.length;
-        if (size > 52000) {
-          res.writeHead(413).end();
-          return;
-        }
-        chunks.push(chunk);
-      }
-      const { model, messages, max_tokens, plugins } = JSON.parse(Buffer.concat(chunks).toString());
-      const free = model === 'openrouter/free';
-      if (
-        (!free && model !== 'z-ai/glm-5.3-flashx-legal') ||
-        !Number.isInteger(max_tokens) ||
-        max_tokens < 1 ||
-        max_tokens > 8192 ||
-        !Array.isArray(messages) ||
-        !messages.length ||
-        !messages.every(
-          (m) => ['user', 'assistant', 'system'].includes(m?.role) && typeof m.content === 'string',
-        )
-      ) {
-        res.writeHead(400).end();
-        return;
-      }
-      const upstream = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-        method: 'POST',
-        redirect: 'error',
-        signal: abort.signal,
-        headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          model,
-          messages: messages.map(({ role, content }) => ({ role, content })),
-          max_tokens,
-          stream: true,
-          stream_options: { include_usage: true },
-          ...(free && { provider: { max_price: { prompt: 0, completion: 0 } } }),
-          ...(!free &&
-            plugins?.[0]?.id === 'web' && { plugins: [{ id: 'web', engine: 'exa', max_results: 6 }] }),
-        }),
-      });
-      if (!upstream.ok || !upstream.body) {
-        const delay = upstream.headers.get('retry-after');
-        if (delay) res.setHeader('Retry-After', delay);
-        res.writeHead(upstream.ok ? 502 : upstream.status).end();
-        return;
-      }
-      res.writeHead(200, { 'Content-Type': 'text/event-stream' });
-      await pipeline(Readable.fromWeb(upstream.body as any), res);
-    } catch (error) {
+      const response = await handler(
+        new Request('http://' + host + req.url, {
+          method: req.method,
+          headers: req.headers as Record<string, string>,
+          signal: abort.signal,
+          ...(req.method === 'POST' && { body: Readable.toWeb(req) as any, duplex: 'half' }),
+        } as RequestInit),
+      );
+      res.writeHead(response.status, Object.fromEntries(response.headers));
+      if (response.body) await pipeline(Readable.fromWeb(response.body as any), res);
+      else res.end();
+    } catch {
       if (res.headersSent) res.destroy();
-      else res.writeHead(error instanceof SyntaxError ? 400 : 502).end();
+      else res.writeHead(500).end();
     }
+  };
+}
+
+/** Runs the AI connection, accounts and shared issues on this computer during development. */
+export function localOpenRouter(): Plugin {
+  let key = '';
+  const start = async (server: ViteDevServer | PreviewServer) => {
+    const dir = path.join(homedir(), '.lawapp');
+    mkdirSync(dir, { recursive: true, mode: 0o700 });
+    const database = await sqlite(path.join(dir, 'resolution.sqlite'));
+    server.httpServer?.once('close', database.close);
+    const trusted = (request: Request) => request.headers.get('origin') === new URL(request.url).origin;
+    server.middlewares.use(serve('/api/openrouter', aiHandler({ key, trusted })));
+    server.middlewares.use(
+      serve(
+        '/api/resolution',
+        resolutionHandler({ key, trusted, store: createStore(database.sql), caller: () => 'local' }),
+      ),
+    );
   };
   return {
     name: 'local-openrouter',
@@ -102,17 +72,7 @@ export function localOpenRouter(): Plugin {
         ).trim();
       }
     },
-    configureServer(server) {
-      server.middlewares.use(handle);
-      const shared = resolutionServer(key);
-      server.middlewares.use(shared.handle);
-      server.httpServer?.once('close', shared.close);
-    },
-    configurePreviewServer(server) {
-      server.middlewares.use(handle);
-      const shared = resolutionServer(key);
-      server.middlewares.use(shared.handle);
-      server.httpServer?.once('close', shared.close);
-    },
+    configureServer: start,
+    configurePreviewServer: start,
   };
 }
