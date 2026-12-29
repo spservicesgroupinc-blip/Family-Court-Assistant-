@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowRight, ChevronDown } from 'lucide-react';
 import { ViewMode } from '../types';
+import MobileSwipeTrack from './MobileSwipeTrack';
 
 interface LandingPageProps {
   onEnter: (initialView?: ViewMode) => void;
@@ -11,19 +12,19 @@ type PreviewTab = 'motion' | 'research' | 'proposal';
 const FAQS = [
   {
     q: 'Can I represent myself effectively in Indiana family court?',
-    a: 'Indiana courts permit self-represented (pro se) litigants to file motions, present evidence, and argue statutes directly. Judges hold pro se parties to the same Trial Rules and formatting standards as licensed counsel—SelfRep.AI structures your research, records, and captions to meet those procedural expectations.',
+    a: 'Indiana courts allow self-represented (pro se) litigants to file motions, introduce exhibits, and argue statutes directly. Judges expect pro se filings to follow the same Indiana Rules of Trial Procedure as licensed attorneys—SelfRep.AI formats your captions, numbered allegations, and research to meet that standard.',
   },
   {
-    q: 'Does SelfRep.AI replace a licensed Indiana family law attorney?',
-    a: 'No. SelfRep.AI is a legal research, document organization, and drafting workspace—not a law firm. Many litigants use it to organize exhibits, research Indiana Code Title 31, and prepare first drafts before consulting limited-scope counsel for review.',
+    q: 'Does SelfRep.AI replace a licensed Indiana attorney?',
+    a: 'No. SelfRep.AI is a legal research, case-organization, and drafting workspace—not a law firm. Many parents use it to do the heavy preparation, draft initial filings, and organize exhibits themselves, consulting limited-scope counsel only when a hearing requires courtroom representation.',
   },
   {
-    q: 'Where are my case files and personal details stored?',
-    a: 'Your uploaded files, case caption profile, and saved drafts remain in your local browser storage for this session. Nothing is published or shared with third-party directories.',
+    q: 'Where do my case files and personal records live?',
+    a: 'Your uploaded PDFs, notes, case caption profile, and saved drafts stay inside your local browser session. Nothing is listed publicly or shared with third-party data brokers.',
   },
   {
-    q: 'Which Indiana legal sources does the workspace reference?',
-    a: 'Research and drafting workflows focus specifically on Indiana Code Title 31, the Indiana Parenting Time Guidelines, Indiana Rules of Trial Procedure, and published decisions from the Indiana Supreme Court and Court of Appeals.',
+    q: 'Which Indiana authorities does the workspace reference?',
+    a: 'Research and drafting workflows focus specifically on Indiana Code Title 31, the Indiana Parenting Time Guidelines, Indiana Trial Rules, and decisions from the Indiana Supreme Court and Court of Appeals.',
   },
 ];
 
@@ -33,12 +34,12 @@ const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
 
   return (
     <div className="h-full w-full bg-slate-50 font-sans text-slate-900 overflow-y-auto legal-scroll">
-      {/* Strict 3-Zone Top Navigation Bar */}
+      {/* Strict 3-Zone Top Bar (56px mobile height = 6.6% of 844px viewport) */}
       <header className="sticky top-0 z-40 bg-legal-900/95 backdrop-blur-sm text-white border-b border-legal-800">
-        <div className="max-w-7xl mx-auto px-6 md:px-10 h-16 flex items-center justify-between gap-8">
+        <div className="max-w-7xl mx-auto px-5 md:px-10 h-14 md:h-16 flex items-center justify-between gap-6 md:gap-8">
           <a
             href="#top"
-            className="font-serif text-xl font-semibold tracking-tight text-white whitespace-nowrap shrink-0"
+            className="font-serif text-lg md:text-xl font-semibold tracking-tight text-white whitespace-nowrap shrink-0"
           >
             SelfRep.AI
           </a>
@@ -51,7 +52,7 @@ const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
               href="#overview"
               className="hover:text-white underline-offset-4 hover:underline transition-colors whitespace-nowrap shrink-0"
             >
-              Overview
+              The Problem
             </a>
             <a
               href="#capabilities"
@@ -77,7 +78,7 @@ const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
             <button
               type="button"
               onClick={() => onEnter('dashboard')}
-              className="px-4 py-2 text-sm font-semibold bg-brass-600 hover:bg-brass-500 active:scale-[0.98] text-white rounded-md transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer"
+              className="min-h-[40px] px-4 py-2 text-xs md:text-sm font-semibold bg-brass-600 hover:bg-brass-500 active:scale-[0.98] text-white rounded-md transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer"
             >
               Open Workspace
             </button>
@@ -85,52 +86,56 @@ const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
         </div>
       </header>
 
-      {/* Split Editorial Hero */}
-      <section id="top" className="max-w-7xl mx-auto px-6 md:px-10 pt-14 pb-20 md:pt-20 md:pb-24">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-12 items-stretch">
+      {/* Act I — Mobile-First Editorial Hero */}
+      <section
+        id="top"
+        className="max-w-7xl mx-auto px-6 md:px-10 pt-10 pb-14 md:pt-20 md:pb-24"
+      >
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
           <div className="lg:col-span-6 flex flex-col justify-center">
-            <p className="text-xs font-medium tracking-wide text-legal-600 mb-5">
-              Indiana Family Law · Pro Se Preparation Workspace
+            <p className="text-xs font-medium tracking-wide text-brass-700 mb-3.5">
+              Indiana Family Law · Pro Se Workspace
             </p>
-            <h1 className="font-serif text-[clamp(2.35rem,4.2vw,3.75rem)] font-bold text-legal-900 leading-[1.08] tracking-[-0.025em] [text-wrap:balance] mb-6">
-              Divorce the System.{' '}
-              <span className="text-brass-600">Keep Your Kids.</span>
+            <h1 className="font-serif text-[clamp(2.15rem,4vw,3.5rem)] font-bold text-legal-900 leading-[1.08] tracking-[-0.025em] [text-wrap:balance] mb-5">
+              Families were never meant to be{' '}
+              <span className="text-brass-600">billable hours.</span>
             </h1>
-            <p className="text-base md:text-lg text-slate-700 leading-[1.65] max-w-[54ch] mb-4">
-              Family court procedure should not require a five-figure retainer just to cite Indiana
-              statutes, organize your record, and put coherent facts in front of a judge.
+            <p className="font-serif text-lg md:text-[21px] text-legal-800 leading-[1.48] max-w-[44ch] mb-4">
+              The home is where civilization begins—yet a billion-dollar litigation industry has
+              learned how to profit from tearing it apart.
             </p>
-            <p className="text-base text-slate-600 leading-[1.65] max-w-[54ch] mb-8">
-              SelfRep.AI brings Indiana Code research, evidence indexing, settlement drafting, and
-              court-formatted pro se motions into one disciplined workspace.
+            <p className="text-base text-slate-600 leading-[1.65] max-w-[52ch] mb-7">
+              SelfRep.AI equips Indiana parents with direct Indiana Code research, indexed case
+              evidence, calm settlement offers, and court-ready pro se motions—so you protect your
+              children instead of funding endless conflict.
             </p>
 
-            <div className="flex flex-wrap items-center gap-6">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-3.5 sm:gap-6">
               <button
                 type="button"
                 onClick={() => onEnter('dashboard')}
-                className="inline-flex items-center gap-2.5 px-6 py-3.5 bg-legal-900 hover:bg-legal-800 active:scale-[0.98] text-white text-sm font-semibold rounded-md transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer"
+                className="w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center gap-2.5 px-6 py-3 bg-legal-900 hover:bg-legal-800 active:scale-[0.98] text-white text-sm font-semibold rounded-md transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <span>Open Workspace</span>
                 <ArrowRight className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
               </button>
               <a
-                href="#capabilities"
-                className="text-sm font-medium text-legal-700 hover:text-legal-900 underline underline-offset-4 decoration-legal-300 hover:decoration-legal-700 transition-colors whitespace-nowrap"
+                href="#overview"
+                className="min-h-[44px] inline-flex items-center justify-center sm:justify-start text-sm font-medium text-legal-700 hover:text-legal-900 underline underline-offset-4 decoration-legal-300 hover:decoration-legal-700 transition-colors whitespace-nowrap"
               >
-                Explore the tools
+                See how the incentives work
               </a>
             </div>
           </div>
 
-          {/* Right Column: Interactive Authentic Indiana Court Document Preview */}
+          {/* Interactive Authentic Indiana Court Document Sheet */}
           <div className="lg:col-span-6 flex flex-col">
             <div className="bg-white border border-slate-200 rounded-lg flex flex-col h-full overflow-hidden">
-              <div className="flex items-center justify-between gap-4 px-5 py-3 border-b border-slate-200 bg-legal-50/60">
+              <div className="flex items-center justify-between gap-3 px-4 md:px-5 py-2 border-b border-slate-200 bg-legal-50/60">
                 <div
                   role="tablist"
                   aria-label="Sample document previews"
-                  className="flex items-center gap-1"
+                  className="flex items-center gap-1 overflow-x-auto [scrollbar-width:none]"
                 >
                   {(
                     [
@@ -145,7 +150,7 @@ const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
                       role="tab"
                       aria-selected={activePreview === tab.id}
                       onClick={() => setActivePreview(tab.id)}
-                      className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
+                      className={`min-h-[40px] px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                         activePreview === tab.id
                           ? 'bg-white text-legal-900 border border-slate-200'
                           : 'text-slate-600 hover:text-legal-900'
@@ -160,10 +165,10 @@ const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
                 </span>
               </div>
 
-              <div className="p-6 md:p-8 flex-1 font-serif text-slate-800 text-sm leading-relaxed">
+              <div className="p-5 md:p-8 flex-1 font-serif text-slate-800 text-sm leading-relaxed">
                 {activePreview === 'motion' && (
                   <div className="space-y-4">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pb-4 border-b border-slate-200 font-mono text-xs text-slate-700">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pb-4 border-b border-slate-200 font-mono text-xs text-slate-700">
                       <div className="space-y-0.5">
                         <p>STATE OF INDIANA</p>
                         <p>COUNTY OF MARION</p>
@@ -202,7 +207,7 @@ const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
                     </ol>
 
                     <div className="pt-4 border-t border-slate-100 flex items-center justify-between font-sans text-xs text-slate-500">
-                      <span>Pro Se Signature &amp; Verification Block Included</span>
+                      <span>Pro Se Verification Block Included</span>
                       <span className="font-mono tabular-nums">Page 1 of 3</span>
                     </div>
                   </div>
@@ -249,7 +254,7 @@ const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
                     </div>
 
                     <div className="pt-4 border-t border-slate-100 flex items-center justify-between font-sans text-xs text-slate-500">
-                      <span>Grounded in Indiana General Assembly &amp; Appellate Sources</span>
+                      <span>Indiana General Assembly &amp; Appellate Sources</span>
                       <span className="font-mono tabular-nums">4 citations</span>
                     </div>
                   </div>
@@ -304,132 +309,148 @@ const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
         </div>
       </section>
 
-      {/* Editorial Comparison Ledger */}
-      <section id="overview" className="bg-white border-y border-slate-200 py-20 px-6 md:px-10">
+      {/* Act II — Structural Incentives (Distinct argument, mobile horizontal swipe track) */}
+      <section id="overview" className="bg-white border-y border-slate-200 py-14 md:py-20 px-6 md:px-10">
         <div className="max-w-7xl mx-auto">
-          <div className="max-w-2xl mb-14">
-            <p className="text-xs font-medium text-brass-700 mb-3">Why Self-Representation Matters</p>
-            <h2 className="font-serif text-3xl md:text-4xl font-bold text-legal-900 tracking-tight [text-wrap:balance] mb-4">
-              Built for preparation, not billable hours.
-            </h2>
-            <p className="text-slate-600 leading-relaxed">
-              Contested family litigation rewards delay and paperwork volume. Structured statutory
-              preparation shifts leverage back to clear facts and Indiana Code compliance.
-            </p>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 pb-10 md:pb-14 mb-10 md:mb-14 border-b border-slate-200">
+            <div className="lg:col-span-5">
+              <p className="text-xs font-medium text-brass-700 mb-3">The Broken Incentive</p>
+              <h2 className="font-serif text-3xl md:text-4xl font-bold text-legal-900 leading-[1.15] tracking-tight [text-wrap:balance]">
+                When division pays the invoices, peace is bad for business.
+              </h2>
+            </div>
+            <div className="lg:col-span-7 flex flex-col justify-center space-y-4 text-slate-700 leading-[1.7] text-base">
+              <p>
+                In almost every other profession, you get paid for solving a problem cleanly.
+                Contested family court runs on inverted math: hourly retainers expand when parents
+                stay locked in battle, and federal Title IV-D reimbursement formulas reward
+                enforcement volume instead of restored co-parenting.
+              </p>
+              <p className="font-medium text-legal-900">
+                Starving that system starts with refusal—refusing to outsource your voice, refusing
+                to buy manufactured outrage, and arriving with black-letter law already in hand.
+              </p>
+            </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-12">
-            {/* Column 1 */}
-            <div className="pt-6 border-t-2 border-slate-300">
-              <div className="flex items-baseline justify-between gap-4 mb-6">
-                <h3 className="font-serif text-2xl font-bold text-slate-900">
-                  The Traditional Retainer Model
+          <MobileSwipeTrack
+            label="System comparison"
+            slideCount={2}
+            desktopGridClass="md:grid-cols-2 md:gap-12"
+          >
+            <div className="w-[84vw] max-w-[340px] md:w-auto md:max-w-none shrink-0 snap-start pt-6 border-t-2 border-slate-300 bg-slate-50/70 md:bg-transparent p-5 md:p-0 rounded-b-lg md:rounded-none">
+              <div className="flex items-baseline justify-between gap-4 mb-5">
+                <h3 className="font-serif text-xl md:text-2xl font-bold text-slate-900">
+                  The Extraction Model
                 </h3>
-                <span className="font-mono text-xs text-slate-500 shrink-0">Status Quo</span>
+                <span className="font-mono text-xs text-slate-500 shrink-0">Built to Drag Out</span>
               </div>
               <dl className="divide-y divide-slate-200">
                 <div className="py-4">
                   <dt className="text-sm font-semibold text-slate-900 mb-1">
-                    The Conflict Premium
+                    Escalation as Overhead
                   </dt>
-                  <dd className="text-sm text-slate-600 leading-relaxed">
-                    Every email, continuance, and procedural skirmish extends the billing cycle
-                    while families wait months for resolution.
+                  <dd className="text-sm md:text-[15px] text-slate-600 leading-relaxed">
+                    Hostile letters, tactical continuances, and petty discovery fights turn routine
+                    scheduling disputes into five-figure balances.
                   </dd>
                 </div>
                 <div className="py-4">
                   <dt className="text-sm font-semibold text-slate-900 mb-1">
-                    Procedural Opacity
+                    Title IV-D Throughput
                   </dt>
-                  <dd className="text-sm text-slate-600 leading-relaxed">
-                    Critical filings, Title IV-D enforcement orders, and statutory deadlines are
-                    often explained only after options narrow.
+                  <dd className="text-sm md:text-[15px] text-slate-600 leading-relaxed">
+                    Administrative funding streams treat parents as docket metrics and collection
+                    targets rather than mothers and fathers raising children.
                   </dd>
                 </div>
                 <div className="py-4">
                   <dt className="text-sm font-semibold text-slate-900 mb-1">
-                    Disconnected Case Records
+                    Gatekept Procedure
                   </dt>
-                  <dd className="text-sm text-slate-600 leading-relaxed">
-                    Evidence sits scattered across emails and folders until a last-minute hearing
-                    prep call.
+                  <dd className="text-sm md:text-[15px] text-slate-600 leading-relaxed">
+                    Filing rules, statutory burdens, and appellate precedents remain locked behind
+                    retainers until your savings—and patience—are exhausted.
                   </dd>
                 </div>
               </dl>
             </div>
 
-            {/* Column 2 */}
-            <div className="pt-6 border-t-2 border-legal-900">
-              <div className="flex items-baseline justify-between gap-4 mb-6">
-                <h3 className="font-serif text-2xl font-bold text-legal-900">
-                  The SelfRep.AI Workflow
+            <div className="w-[84vw] max-w-[340px] md:w-auto md:max-w-none shrink-0 snap-start pt-6 border-t-2 border-legal-900 bg-legal-50/60 md:bg-transparent p-5 md:p-0 rounded-b-lg md:rounded-none">
+              <div className="flex items-baseline justify-between gap-4 mb-5">
+                <h3 className="font-serif text-xl md:text-2xl font-bold text-legal-900">
+                  Prepared Self-Representation
                 </h3>
-                <span className="font-mono text-xs text-brass-700 shrink-0">Pro Se Discipline</span>
+                <span className="font-mono text-xs text-brass-700 shrink-0">Built to Resolve</span>
               </div>
               <dl className="divide-y divide-slate-200">
                 <div className="py-4">
                   <dt className="text-sm font-semibold text-legal-900 mb-1">
-                    Black-Letter Indiana Statutes
+                    Direct Statutory Grounding
                   </dt>
-                  <dd className="text-sm text-slate-700 leading-relaxed">
-                    Ground every motion and mediation proposal in Indiana Code Title 31, current
-                    legislative updates, and appellate precedent.
+                  <dd className="text-sm md:text-[15px] text-slate-700 leading-relaxed">
+                    Anchor every request in Indiana Code Title 31 and recent appellate rulings so
+                    the courtroom stays focused on law rather than theater.
                   </dd>
                 </div>
                 <div className="py-4">
                   <dt className="text-sm font-semibold text-legal-900 mb-1">
-                    De-Escalation Before Litigation
+                    De-Escalation on the Record
                   </dt>
-                  <dd className="text-sm text-slate-700 leading-relaxed">
-                    Draft calm, documented BIFF communications and settlement offers that show the
-                    Court reasonableness and child focus.
+                  <dd className="text-sm md:text-[15px] text-slate-700 leading-relaxed">
+                    Draft brief, child-centered settlement offers that remove oxygen from
+                    manufactured conflict and document your good faith before the judge.
                   </dd>
                 </div>
                 <div className="py-4">
                   <dt className="text-sm font-semibold text-legal-900 mb-1">
-                    Court-Ready Pleading Structure
+                    Wealth Kept With Your Kids
                   </dt>
-                  <dd className="text-sm text-slate-700 leading-relaxed">
-                    Automatically populate your County, Cause Number, numbered factual allegations,
-                    prayer for relief, and pro se verification block.
+                  <dd className="text-sm md:text-[15px] text-slate-700 leading-relaxed">
+                    Organize exhibits, populate Indiana captions, and prepare verified filings
+                    yourself—keeping college funds and household stability intact.
                   </dd>
                 </div>
               </dl>
             </div>
-          </div>
+          </MobileSwipeTrack>
         </div>
       </section>
 
-      {/* Asymmetric Capabilities Grid */}
-      <section id="capabilities" className="max-w-7xl mx-auto px-6 md:px-10 py-20">
-        <div className="max-w-2xl mb-14">
-          <p className="text-xs font-medium text-legal-600 mb-3">Workspace Capabilities</p>
+      {/* Act III — Capabilities (Mobile horizontal swipe track -> Desktop asymmetric bento) */}
+      <section id="capabilities" className="max-w-7xl mx-auto px-6 md:px-10 py-14 md:py-20">
+        <div className="max-w-2xl mb-10 md:mb-14">
+          <p className="text-xs font-medium text-legal-600 mb-3">Inside the Workspace</p>
           <h2 className="font-serif text-3xl md:text-4xl font-bold text-legal-900 tracking-tight [text-wrap:balance]">
-            Four focused tools built around an Indiana case file.
+            Four disciplines that take the mystery out of Indiana court.
           </h2>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <MobileSwipeTrack
+          label="Workspace capabilities"
+          slideCount={4}
+          desktopGridClass="md:grid-cols-2 lg:grid-cols-12 md:gap-6"
+        >
           <button
             type="button"
             onClick={() => onEnter('drafting')}
-            className="lg:col-span-7 text-left bg-white border border-slate-200 hover:border-legal-400 rounded-lg p-8 transition-colors group flex flex-col justify-between cursor-pointer"
+            className="w-[82vw] max-w-[330px] md:w-auto md:max-w-none shrink-0 snap-start lg:col-span-7 text-left bg-white border border-slate-200 hover:border-legal-400 active:scale-[0.99] rounded-lg p-6 md:p-8 transition-all group flex flex-col justify-between cursor-pointer"
           >
             <div>
               <div className="flex items-baseline justify-between gap-4 mb-4">
                 <span className="font-mono text-xs text-brass-700 tabular-nums">01</span>
-                <span className="text-xs text-slate-500">Captions · Numbered Allegations · Verification</span>
+                <span className="text-xs text-slate-500">Captions · Allegations · Verification</span>
               </div>
-              <h3 className="font-serif text-2xl font-bold text-legal-900 mb-3">
+              <h3 className="font-serif text-xl md:text-2xl font-bold text-legal-900 mb-3">
                 Motion &amp; Pleading Studio
               </h3>
-              <p className="text-slate-600 leading-relaxed max-w-xl">
-                Turn your case facts and uploaded exhibits into properly captioned Indiana family
-                law motions—complete with statutory authority, prayer for relief, and a pro se
-                verification under penalties for perjury.
+              <p className="text-sm md:text-base text-slate-600 leading-relaxed max-w-xl">
+                Turn your timeline and exhibits into properly captioned Indiana family law
+                motions—complete with statutory authority, numbered facts, prayer for relief, and a
+                pro se perjury verification block.
               </p>
             </div>
-            <div className="mt-8 pt-4 border-t border-slate-100 flex items-center justify-between text-sm font-semibold text-legal-900">
+            <div className="mt-7 pt-4 border-t border-slate-100 flex items-center justify-between text-sm font-semibold text-legal-900">
               <span>Open Motion Drafter</span>
               <ArrowRight
                 className="w-4 h-4 text-legal-600 group-hover:translate-x-1 transition-transform"
@@ -442,23 +463,22 @@ const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
           <button
             type="button"
             onClick={() => onEnter('research')}
-            className="lg:col-span-5 text-left bg-white border border-slate-200 hover:border-legal-400 rounded-lg p-8 transition-colors group flex flex-col justify-between cursor-pointer"
+            className="w-[82vw] max-w-[330px] md:w-auto md:max-w-none shrink-0 snap-start lg:col-span-5 text-left bg-white border border-slate-200 hover:border-legal-400 active:scale-[0.99] rounded-lg p-6 md:p-8 transition-all group flex flex-col justify-between cursor-pointer"
           >
             <div>
               <div className="flex items-baseline justify-between gap-4 mb-4">
                 <span className="font-mono text-xs text-brass-700 tabular-nums">02</span>
-                <span className="text-xs text-slate-500">Indiana Code &amp; Appellate Rulings</span>
+                <span className="text-xs text-slate-500">Indiana Code &amp; Appellate</span>
               </div>
-              <h3 className="font-serif text-2xl font-bold text-legal-900 mb-3">
-                Deep Statutory Research
+              <h3 className="font-serif text-xl md:text-2xl font-bold text-legal-900 mb-3">
+                Live Statutory Research
               </h3>
-              <p className="text-slate-600 leading-relaxed">
-                Search Indiana Supreme Court decisions, Court of Appeals precedent, and recent
-                General Assembly statutory amendments with linked web citations saved straight to
-                your file.
+              <p className="text-sm md:text-base text-slate-600 leading-relaxed">
+                Verify Indiana Supreme Court rulings, Court of Appeals precedent, and recent General
+                Assembly amendments—saved straight to your case file with linked authorities.
               </p>
             </div>
-            <div className="mt-8 pt-4 border-t border-slate-100 flex items-center justify-between text-sm font-semibold text-legal-900">
+            <div className="mt-7 pt-4 border-t border-slate-100 flex items-center justify-between text-sm font-semibold text-legal-900">
               <span>Search Precedent</span>
               <ArrowRight
                 className="w-4 h-4 text-legal-600 group-hover:translate-x-1 transition-transform"
@@ -471,22 +491,22 @@ const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
           <button
             type="button"
             onClick={() => onEnter('assistant')}
-            className="lg:col-span-5 text-left bg-white border border-slate-200 hover:border-legal-400 rounded-lg p-8 transition-colors group flex flex-col justify-between cursor-pointer"
+            className="w-[82vw] max-w-[330px] md:w-auto md:max-w-none shrink-0 snap-start lg:col-span-5 text-left bg-white border border-slate-200 hover:border-legal-400 active:scale-[0.99] rounded-lg p-6 md:p-8 transition-all group flex flex-col justify-between cursor-pointer"
           >
             <div>
               <div className="flex items-baseline justify-between gap-4 mb-4">
                 <span className="font-mono text-xs text-brass-700 tabular-nums">03</span>
-                <span className="text-xs text-slate-500">BIFF Scripts &amp; Settlements</span>
+                <span className="text-xs text-slate-500">BIFF Scripts &amp; Mediation</span>
               </div>
-              <h3 className="font-serif text-2xl font-bold text-legal-900 mb-3">
+              <h3 className="font-serif text-xl md:text-2xl font-bold text-legal-900 mb-3">
                 Conflict Resolution Center
               </h3>
-              <p className="text-slate-600 leading-relaxed">
-                Resolve parenting schedules outside the courtroom. Draft concise, child-focused
-                messages and formal settlement proposals grounded in your case records.
+              <p className="text-sm md:text-base text-slate-600 leading-relaxed">
+                Keep your kids out of courtroom crossfire. Draft brief, neutral co-parenting replies
+                and structured parenting-time proposals before a dispute ever reaches a docket.
               </p>
             </div>
-            <div className="mt-8 pt-4 border-t border-slate-100 flex items-center justify-between text-sm font-semibold text-legal-900">
+            <div className="mt-7 pt-4 border-t border-slate-100 flex items-center justify-between text-sm font-semibold text-legal-900">
               <span>Open Resolution Center</span>
               <ArrowRight
                 className="w-4 h-4 text-legal-600 group-hover:translate-x-1 transition-transform"
@@ -499,23 +519,23 @@ const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
           <button
             type="button"
             onClick={() => onEnter('files')}
-            className="lg:col-span-7 text-left bg-white border border-slate-200 hover:border-legal-400 rounded-lg p-8 transition-colors group flex flex-col justify-between cursor-pointer"
+            className="w-[82vw] max-w-[330px] md:w-auto md:max-w-none shrink-0 snap-start lg:col-span-7 text-left bg-white border border-slate-200 hover:border-legal-400 active:scale-[0.99] rounded-lg p-6 md:p-8 transition-all group flex flex-col justify-between cursor-pointer"
           >
             <div>
               <div className="flex items-baseline justify-between gap-4 mb-4">
                 <span className="font-mono text-xs text-brass-700 tabular-nums">04</span>
-                <span className="text-xs text-slate-500">PDF · Word (.docx) · Text Extraction</span>
+                <span className="text-xs text-slate-500">PDF · Word (.docx) · Logs</span>
               </div>
-              <h3 className="font-serif text-2xl font-bold text-legal-900 mb-3">
-                Case File Repository
+              <h3 className="font-serif text-xl md:text-2xl font-bold text-legal-900 mb-3">
+                Grounded Case File Repository
               </h3>
-              <p className="text-slate-600 leading-relaxed max-w-xl">
-                Upload court orders, parenting logs, and PDF exhibits once. Extracted text feeds
-                directly into your mediation sessions and drafted motions so every document stays
-                consistent with your factual record.
+              <p className="text-sm md:text-base text-slate-600 leading-relaxed max-w-xl">
+                Upload prior orders, school records, and exchange logs once. Extracted text feeds
+                directly into your mediation sessions and drafted motions so your entire record
+                stays consistent.
               </p>
             </div>
-            <div className="mt-8 pt-4 border-t border-slate-100 flex items-center justify-between text-sm font-semibold text-legal-900">
+            <div className="mt-7 pt-4 border-t border-slate-100 flex items-center justify-between text-sm font-semibold text-legal-900">
               <span>Manage Case Files</span>
               <ArrowRight
                 className="w-4 h-4 text-legal-600 group-hover:translate-x-1 transition-transform"
@@ -524,60 +544,71 @@ const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
               />
             </div>
           </button>
-        </div>
+        </MobileSwipeTrack>
       </section>
 
-      {/* Process Section */}
-      <section id="process" className="bg-legal-900 text-white py-20 px-6 md:px-10">
+      {/* Act IV — Process (Mobile horizontal swipe track -> Desktop 3-column architectural band) */}
+      <section id="process" className="bg-legal-900 text-white py-14 md:py-20 px-6 md:px-10">
         <div className="max-w-7xl mx-auto">
-          <div className="max-w-2xl mb-14">
-            <p className="text-xs font-medium text-brass-300 tracking-wide mb-3">Workflow</p>
+          <div className="max-w-2xl mb-10 md:mb-14">
+            <p className="text-xs font-medium text-brass-300 tracking-wide mb-3">
+              From Overwhelmed to Prepared
+            </p>
             <h2 className="font-serif text-3xl md:text-4xl font-bold tracking-tight [text-wrap:balance]">
-              Three deliberate steps from facts to filing.
+              Walk in calmer, clearer, and better prepared than the room expects.
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 border-t border-legal-700">
+          <MobileSwipeTrack
+            label="Preparation steps"
+            slideCount={3}
+            darkSurface
+            desktopGridClass="md:grid-cols-3 md:gap-0 md:border-t md:border-legal-700"
+          >
             {[
               {
                 step: '01',
-                title: 'Establish Your Record',
-                body: 'Complete your Indiana court caption details and upload prior orders, logs, or PDF exhibits so every tool works from the same factual baseline.',
+                title: 'Anchor the Record',
+                body: 'Enter your Indiana county caption once and upload existing court orders, calendars, or PDF exhibits so every tool works from verified facts.',
               },
               {
                 step: '02',
-                title: 'Verify the Statute',
-                body: 'Run targeted Indiana Code and appellate precedent searches to verify current deadlines, burdens of proof, and recent legislative amendments.',
+                title: 'Check the Statute',
+                body: 'Run focused Indiana Code searches to confirm filing windows, modification thresholds, and recent legislative updates before taking action.',
               },
               {
                 step: '03',
-                title: 'Resolve or File',
-                body: 'Send a structured settlement proposal first—or print and review a court-formatted pro se motion ready for verification and filing.',
+                title: 'Offer Peace—Or File Cleanly',
+                body: 'Extend a reasonable written schedule first. If cooperation breaks down, print a numbered, court-formatted motion ready for verification.',
               },
             ].map((item, idx) => (
               <div
                 key={item.step}
-                className={`pt-8 pb-4 md:pr-8 ${
-                  idx > 0 ? 'border-t md:border-t-0 md:border-l border-legal-800 md:pl-8 mt-8 md:mt-0' : ''
+                className={`w-[80vw] max-w-[320px] md:w-auto md:max-w-none shrink-0 snap-start bg-legal-800/50 md:bg-transparent border border-legal-700 md:border-0 rounded-lg md:rounded-none p-6 md:p-0 md:pt-8 md:pb-4 md:pr-8 ${
+                  idx > 0 ? 'md:border-l md:border-legal-800 md:pl-8' : ''
                 }`}
               >
-                <p className="font-mono text-sm text-brass-300 tabular-nums mb-4">{item.step}</p>
-                <h3 className="font-serif text-xl font-semibold text-white mb-3 tracking-[0.01em]">
+                <p className="font-mono text-sm text-brass-300 tabular-nums mb-3 md:mb-4">
+                  {item.step}
+                </p>
+                <h3 className="font-serif text-xl font-semibold text-white mb-2.5 tracking-[0.01em]">
                   {item.title}
                 </h3>
-                <p className="text-sm text-legal-200 leading-[1.7] tracking-[0.01em]">{item.body}</p>
+                <p className="text-sm md:text-[15px] text-legal-200 leading-[1.7] tracking-[0.01em]">
+                  {item.body}
+                </p>
               </div>
             ))}
-          </div>
+          </MobileSwipeTrack>
         </div>
       </section>
 
-      {/* Interactive FAQ Accordion */}
-      <section id="questions" className="max-w-4xl mx-auto px-6 md:px-10 py-20">
-        <div className="mb-12">
-          <p className="text-xs font-medium text-legal-600 mb-3">Common Questions</p>
+      {/* Act V — Honest Answers */}
+      <section id="questions" className="max-w-4xl mx-auto px-6 md:px-10 py-14 md:py-20">
+        <div className="mb-10 md:mb-12">
+          <p className="text-xs font-medium text-legal-600 mb-3">Plain Answers</p>
           <h2 className="font-serif text-3xl font-bold text-legal-900 tracking-tight">
-            What to know before you begin.
+            What to know before you step inside.
           </h2>
         </div>
 
@@ -590,9 +621,9 @@ const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
                   type="button"
                   aria-expanded={isOpen}
                   onClick={() => setOpenFaq(isOpen ? null : idx)}
-                  className="w-full py-5 flex items-center justify-between gap-6 text-left cursor-pointer group"
+                  className="w-full min-h-[56px] py-4 md:py-5 flex items-center justify-between gap-5 text-left cursor-pointer group"
                 >
-                  <span className="font-serif text-lg font-semibold text-legal-900 group-hover:text-legal-700 transition-colors">
+                  <span className="font-serif text-base md:text-lg font-semibold text-legal-900 group-hover:text-legal-700 transition-colors">
                     {faq.q}
                   </span>
                   <ChevronDown
@@ -604,7 +635,7 @@ const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
                   />
                 </button>
                 {isOpen && (
-                  <div className="pb-6 pr-8 text-sm md:text-base text-slate-600 leading-[1.7]">
+                  <div className="pb-5 pr-4 md:pr-8 text-sm md:text-base text-slate-600 leading-[1.7]">
                     {faq.a}
                   </div>
                 )}
@@ -614,21 +645,22 @@ const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
         </div>
       </section>
 
-      {/* Closing CTA */}
-      <section className="bg-white border-t border-slate-200 py-20 px-6 md:px-10">
+      {/* Act VI — Distinct Closing Conviction */}
+      <section className="bg-white border-t border-slate-200 py-16 md:py-20 px-6 md:px-10">
         <div className="max-w-4xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-8">
           <div>
-            <h2 className="font-serif text-3xl font-bold text-legal-900 tracking-tight mb-2">
-              Prepare your case with clarity.
+            <h2 className="font-serif text-2xl md:text-3xl font-bold text-legal-900 tracking-tight [text-wrap:balance] mb-2.5">
+              Keep your children&apos;s future off someone else&apos;s invoice.
             </h2>
-            <p className="text-slate-600">
-              Start organizing evidence, researching Indiana statutes, and drafting pro se filings.
+            <p className="text-base text-slate-600 max-w-xl leading-relaxed">
+              Step out of the conflict economy. Organize your facts, master the Indiana statutes
+              governing your home, and advocate for your family with clarity.
             </p>
           </div>
           <button
             type="button"
             onClick={() => onEnter('dashboard')}
-            className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 bg-brass-600 hover:bg-brass-500 active:scale-[0.98] text-white text-sm font-semibold rounded-md transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer"
+            className="w-full md:w-auto min-h-[48px] inline-flex items-center justify-center gap-2.5 px-6 py-3.5 bg-brass-600 hover:bg-brass-500 active:scale-[0.98] text-white text-sm font-semibold rounded-md transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer"
           >
             <span>Open Workspace</span>
             <ArrowRight className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
@@ -638,7 +670,7 @@ const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
 
       {/* Quiet Footer */}
       <footer className="bg-slate-50 border-t border-slate-200 py-8 px-6 md:px-10">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 text-center sm:text-left">
           <p>SelfRep.AI · Indiana Family Law Pro Se Workspace</p>
           <p>Legal information and drafting workspace only — not legal advice.</p>
         </div>
