@@ -36,7 +36,7 @@ self.addEventListener('fetch', event => {
       const cached = await caches.open(name).then(cache => cache.match('/index.html', { ignoreVary: true }));
       return cached || new Response(
         '<meta name="viewport" content="width=device-width,initial-scale=1"><title>Grown Ups Divorce</title>' +
-        '<main style="font:18px system-ui;color:#173629;margin:12vh auto;padding:20px;max-width:32rem">' +
+        '<main style="font:18px system-ui;color:#102a43;margin:12vh auto;padding:20px;max-width:32rem">' +
         '<h1>Grown Ups Divorce</h1><p>Reconnect to open this private workspace.</p><a href="/">Try again</a></main>',
         { headers: { 'Content-Type': 'text/html; charset=utf-8' } },
       );

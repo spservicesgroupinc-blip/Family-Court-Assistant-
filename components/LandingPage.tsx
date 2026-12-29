@@ -6,8 +6,13 @@ import type { ChatMessage, Situation, ViewMode } from '../types';
 import { SITUATIONS } from '../constants';
 import { Costs, Exit } from './FamilyStart';
 import JoinDialog from './JoinDialog';
+import PhotoSection from './PhotoSection';
 import LandingChat, { CHAT_KEY, MessageBox, storedConversation, type Conversation } from './LandingChat';
-import MobileSwipeTrack from './MobileSwipeTrack';
+const chatPhoto = new URL('../assets/brand/chat.webp', import.meta.url).href;
+const costPhoto = new URL('../assets/brand/cost.webp', import.meta.url).href;
+const toolsPhoto = new URL('../assets/brand/tools.webp', import.meta.url).href;
+const stepsPhoto = new URL('../assets/brand/steps.webp', import.meta.url).href;
+const faqPhoto = new URL('../assets/brand/faq.webp', import.meta.url).href;
 
 interface LandingPageProps {
   onEnter: (initialView?: ViewMode) => void;
@@ -16,12 +21,16 @@ interface LandingPageProps {
 
 const FAQS = [
   {
-    q: 'Can I represent myself effectively in Indiana family court?',
-    a: 'Indiana courts allow self-represented (pro se) litigants to file motions, introduce exhibits, and argue statutes directly. Judges expect pro se filings to follow the same Indiana Rules of Trial Procedure as licensed attorneys—Grown Ups Divorce formats your captions, numbered allegations, and research to meet that standard.',
+    q: 'Can I start without the other parent?',
+    a: 'Yes. You can work on a reply or proposal yourself, including if you never married. You choose what to share.',
   },
   {
-    q: 'Does Grown Ups Divorce replace a licensed Indiana attorney?',
-    a: 'No. Grown Ups Divorce is a legal research, case-organization, and drafting workspace—not a law firm. Many parents use it to do the heavy preparation, draft initial filings, and organize exhibits themselves, consulting limited-scope counsel only when a hearing requires courtroom representation.',
+    q: 'What if contact is unsafe or restricted?',
+    a: 'Do not send an invitation or use shared tools. Open Safety under Resolution for independent support. Quick exit leaves this site but does not erase your browsing history.',
+  },
+  {
+    q: 'Does Grown Ups Divorce replace an attorney?',
+    a: 'No. This app helps organize information and prepare drafts. It does not provide legal advice. Check AI responses and citations before relying on them.',
   },
   {
     q: 'Where are my case files and personal details stored?',
@@ -32,6 +41,9 @@ const FAQS = [
     a: 'Research and drafting workflows focus specifically on Indiana Code Title 31, the Indiana Parenting Time Guidelines, Indiana Trial Rules, and decisions from the Indiana Supreme Court and Court of Appeals.',
   },
 ];
+
+const playPhoto = new URL('../assets/brand/play.webp', import.meta.url).href;
+const walkPhoto = new URL('../assets/brand/together.webp', import.meta.url).href;
 
 // Lets the message box travel between the page and the conversation where the browser supports it.
 const glide = (change: () => void) => {
@@ -168,13 +180,30 @@ const LandingPage: React.FC<LandingPageProps> = ({ onEnter, onJoin }) => {
 
       <div hidden={talking}>
       {/* Act I — The conversation is the front door */}
-      <section id="top" className="max-w-4xl mx-auto px-4 md:px-8 pb-8 text-center">
+      <PhotoSection id="top" photo={playPhoto} words="right" className="play-photo" first>
+        <h1>Leave the child’s play to the children.</h1>
+        <p>No scorekeeping. No messages passed through the kids. You can start on your own, even if you never married.</p>
+        <p>Invite the other parent only if it’s safe and allowed.</p>
+        <button
+          type="button"
+          onClick={() => enter('dashboard')}
+          className="w-full md:w-auto min-h-[48px] inline-flex items-center justify-center gap-2.5 px-6 py-3.5 mt-6 bg-white hover:bg-legal-100 active:scale-[0.98] text-legal-900 text-sm font-semibold rounded-md transition-all duration-150 whitespace-nowrap cursor-pointer"
+        >
+          <span>Open Workspace</span>
+          <ArrowRight className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+        </button>
+        <a href="#start" className="photo-next" aria-label="Go to the free AI chat">
+          <ChevronDown size={26} strokeWidth={1.75} aria-hidden="true" />
+        </a>
+      </PhotoSection>
+
+      <PhotoSection id="start" photo={chatPhoto} words="left" className="chat-photo">
         <div className="intro-wrap">
           <div className="intro-content">
             <div className="intro-tag"><Sprout size={20} strokeWidth={1.7} aria-hidden="true" />For Indiana parents</div>
-            <h1 className="intro-title rise">
+            <h2 className="intro-title">
               Why get divorced <span>just to keep fighting?</span>
-            </h1>
+            </h2>
             <p className="intro-subtitle">Let the kids be the kids. We’ll help you two settle the rest and move on.</p>
             {started ? (
               <button
@@ -213,7 +242,7 @@ const LandingPage: React.FC<LandingPageProps> = ({ onEnter, onJoin }) => {
                       onClick={() => {
                         if (!input.trim() || SITUATIONS.some((o) => o.starter === input)) setInput(s.starter);
                         setPicked(s.id);
-                        document.querySelector<HTMLTextAreaElement>('#top textarea')?.focus();
+                        document.querySelector<HTMLTextAreaElement>('#start textarea')?.focus();
                       }}
                       className="min-h-11 px-2 sm:px-4 text-sm font-medium text-legal-900 bg-white border border-slate-300 hover:border-legal-500 aria-pressed:border-legal-700 aria-pressed:bg-legal-50 rounded-full transition-colors cursor-pointer"
                     >
@@ -223,196 +252,53 @@ const LandingPage: React.FC<LandingPageProps> = ({ onEnter, onJoin }) => {
                 </div>
         )}
 
-      </section>
+      </PhotoSection>
 
-      <section id="overview" className="family-photo walk-photo">
-        <div>
-          <h2>What healthy co‑parenting looks like.</h2>
-          <p>You agree on Friday’s pickup before the kids have to ask. You talk about expenses directly. And your kids get to love both parents without taking sides.</p>
-          <p>One of you can go first. Start with one decision.</p>
+      <PhotoSection id="overview" photo={walkPhoto} words="left" className="walk-photo">
+        <h2>What healthy co‑parenting looks like.</h2>
+        <p>You agree on Friday’s pickup before the kids have to ask. You talk about expenses directly. And your kids get to love both parents without taking sides.</p>
+        <p>One of you can go first. Start with one decision.</p>
+      </PhotoSection>
+
+      <PhotoSection id="costs" photo={costPhoto} words="right" className="cost-photo">
+        <Costs id="fee-comparison" />
+        <details className="cost-note">
+          <summary>Where grown-ups come to settle things.</summary>
+          <p>When lawyers bill by the hour, a longer court fight can mean a bigger payday for them and a bigger bill for you.</p>
+          <p>When lawyers and judges get divorced, how often do they fight over custody or child support in family court?</p>
+        </details>
+      </PhotoSection>
+
+      <PhotoSection id="capabilities" photo={toolsPhoto} words="left" className="tools-photo">
+        <h2>What do you need help with today?</h2>
+        <div className="photo-links">
+          {([
+            ['assistant', 'Work through a disagreement', 'Draft a reply or compare proposals.'],
+            ['files', 'Organize your records', 'Keep messages, orders and notes together.'],
+            ['research', 'Research Indiana law', 'Find sources to check before you act.'],
+            ['drafting', 'Prepare a motion', 'Start a draft using your case details.'],
+          ] as const).map(([view, title, detail]) => (
+            <button key={view} type="button" onClick={() => enter(view)}>
+              <span><strong>{title}</strong><small>{detail}</small></span>
+              <ArrowRight size={20} aria-hidden="true" />
+            </button>
+          ))}
         </div>
-      </section>
+      </PhotoSection>
 
-      <div className="max-w-3xl mx-auto px-6 pt-12 text-center">
-        <h2 className="font-serif text-3xl md:text-4xl text-legal-900">Where grown-ups come to settle things.</h2>
-        <p className="mt-4 leading-relaxed text-slate-700">When lawyers bill by the hour, a longer court fight can mean a bigger payday for them and a bigger bill for you. Start here with one decision about the kids, the money or the house.</p>
-      </div>
+      <PhotoSection id="process" photo={stepsPhoto} words="right" className="steps-photo">
+        <h2>Start with one decision.</h2>
+        <ol className="photo-steps">
+          <li><strong>Pick one thing to settle.</strong>Who’s picking up the kids on Friday? Start there, even if everything else is still up in the air.</li>
+          <li><strong>Make a specific offer.</strong>Draft a time, a place and a backup plan. Read it over before you share anything.</li>
+          <li><strong>Write down what works.</strong>If contact is safe and allowed, compare ideas together. You can also keep working on your own.</li>
+        </ol>
+        <a className="scene-link" href="#start">Tell us what’s going on <ArrowRight aria-hidden="true" size={18} /></a>
+      </PhotoSection>
 
-      <div className="max-w-5xl mx-auto px-5 md:px-10 pb-14">
-        <p className="mx-auto max-w-2xl mt-10 text-center font-serif text-lg md:text-xl text-legal-800 leading-snug [text-wrap:balance]">
-          When lawyers and judges get divorced, how often do they fight over custody or child support in family court?
-        </p>
-        <Costs />
-      </div>
-
-      <section id="capabilities" className="max-w-7xl mx-auto px-6 md:px-10 py-14 md:py-20">
-        <div className="max-w-2xl mb-10 md:mb-14">
-          <h2 className="font-serif text-3xl md:text-4xl font-bold text-legal-900 tracking-tight [text-wrap:balance]">
-            If you need to go to court, come prepared.
-          </h2>
-        </div>
-
-        <MobileSwipeTrack
-          label="Workspace capabilities"
-          slideCount={4}
-          desktopGridClass="md:grid-cols-2 lg:grid-cols-12 md:gap-6"
-        >
-          <button
-            type="button"
-            onClick={() => enter('assistant')}
-            className="w-[82vw] max-w-[330px] md:w-auto md:max-w-none shrink-0 snap-start lg:col-span-7 text-left bg-white border border-slate-200 hover:border-legal-400 active:scale-[0.99] rounded-lg p-6 md:p-8 transition-all group flex flex-col justify-between cursor-pointer"
-          >
-            <div>
-              <h3 className="font-serif text-xl md:text-2xl font-bold text-legal-900 mb-3">
-                Conflict Resolution Center
-              </h3>
-              <p className="text-sm md:text-base text-slate-600 leading-relaxed">
-                Keep your kids out of courtroom crossfire. Draft brief, neutral co-parenting replies
-                and structured parenting-time proposals before a dispute ever reaches a docket.
-              </p>
-            </div>
-            <div className="mt-7 pt-4 border-t border-slate-100 flex items-center justify-between text-sm font-semibold text-legal-900">
-              <span>Open Resolution Center</span>
-              <ArrowRight
-                className="w-4 h-4 text-legal-600 group-hover:translate-x-1 transition-transform"
-                strokeWidth={1.75}
-                aria-hidden="true"
-              />
-            </div>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => enter('research')}
-            className="w-[82vw] max-w-[330px] md:w-auto md:max-w-none shrink-0 snap-start lg:col-span-5 text-left bg-white border border-slate-200 hover:border-legal-400 active:scale-[0.99] rounded-lg p-6 md:p-8 transition-all group flex flex-col justify-between cursor-pointer"
-          >
-            <div>
-              <h3 className="font-serif text-xl md:text-2xl font-bold text-legal-900 mb-3">
-                Indiana Legal Research
-              </h3>
-              <p className="text-sm md:text-base text-slate-600 leading-relaxed">
-                Prepare preliminary Indiana research memos or use paid GLM Legal for web search and source links.
-              </p>
-            </div>
-            <div className="mt-7 pt-4 border-t border-slate-100 flex items-center justify-between text-sm font-semibold text-legal-900">
-              <span>Search Precedent</span>
-              <ArrowRight
-                className="w-4 h-4 text-legal-600 group-hover:translate-x-1 transition-transform"
-                strokeWidth={1.75}
-                aria-hidden="true"
-              />
-            </div>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => enter('drafting')}
-            className="w-[82vw] max-w-[330px] md:w-auto md:max-w-none shrink-0 snap-start lg:col-span-5 text-left bg-white border border-slate-200 hover:border-legal-400 active:scale-[0.99] rounded-lg p-6 md:p-8 transition-all group flex flex-col justify-between cursor-pointer"
-          >
-            <div>
-              <h3 className="font-serif text-xl md:text-2xl font-bold text-legal-900 mb-3">
-                Motion &amp; Pleading Studio
-              </h3>
-              <p className="text-sm md:text-base text-slate-600 leading-relaxed max-w-xl">
-                Turn your timeline and exhibits into properly captioned Indiana family law
-                motions—complete with statutory authority, numbered facts, prayer for relief, and a
-                pro se perjury verification block.
-              </p>
-            </div>
-            <div className="mt-7 pt-4 border-t border-slate-100 flex items-center justify-between text-sm font-semibold text-legal-900">
-              <span>Open Motion Drafter</span>
-              <ArrowRight
-                className="w-4 h-4 text-legal-600 group-hover:translate-x-1 transition-transform"
-                strokeWidth={1.75}
-                aria-hidden="true"
-              />
-            </div>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => enter('files')}
-            className="w-[82vw] max-w-[330px] md:w-auto md:max-w-none shrink-0 snap-start lg:col-span-7 text-left bg-white border border-slate-200 hover:border-legal-400 active:scale-[0.99] rounded-lg p-6 md:p-8 transition-all group flex flex-col justify-between cursor-pointer"
-          >
-            <div>
-              <h3 className="font-serif text-xl md:text-2xl font-bold text-legal-900 mb-3">
-                Grounded Case File Repository
-              </h3>
-              <p className="text-sm md:text-base text-slate-600 leading-relaxed max-w-xl">
-                Upload court orders, parenting logs, and PDF exhibits once. Choose which excerpts to share with each request.
-              </p>
-            </div>
-            <div className="mt-7 pt-4 border-t border-slate-100 flex items-center justify-between text-sm font-semibold text-legal-900">
-              <span>Manage Case Files</span>
-              <ArrowRight
-                className="w-4 h-4 text-legal-600 group-hover:translate-x-1 transition-transform"
-                strokeWidth={1.75}
-                aria-hidden="true"
-              />
-            </div>
-          </button>
-        </MobileSwipeTrack>
-      </section>
-
-      {/* Act IV — Process (Mobile horizontal swipe track -> Desktop 3-column architectural band) */}
-      <section id="process" className="bg-legal-900 text-white py-14 md:py-20 px-6 md:px-10">
-        <div className="max-w-7xl mx-auto">
-          <div className="max-w-2xl mb-10 md:mb-14">
-            <h2 className="font-serif text-3xl md:text-4xl font-bold tracking-tight [text-wrap:balance]">
-              Walk in calmer, clearer, and better prepared than the room expects.
-            </h2>
-          </div>
-
-          <MobileSwipeTrack
-            label="Preparation steps"
-            slideCount={3}
-            darkSurface
-            desktopGridClass="md:grid-cols-3 md:gap-0 md:border-t md:border-legal-700"
-          >
-            {[
-              {
-                step: '01',
-                title: 'Anchor the Record',
-                body: 'Enter your Indiana county caption once and upload existing court orders, calendars, or PDF exhibits so every tool works from verified facts.',
-              },
-              {
-                step: '02',
-                title: 'Check the Statute',
-                body: 'Run focused Indiana Code searches to confirm filing windows, modification thresholds, and recent legislative updates before taking action.',
-              },
-              {
-                step: '03',
-                title: 'Offer Peace—Or File Cleanly',
-                body: 'Extend a reasonable written schedule first. If cooperation breaks down, print a numbered, court-formatted motion ready for verification.',
-              },
-            ].map((item, idx) => (
-              <div
-                key={item.step}
-                className={`w-[80vw] max-w-[320px] md:w-auto md:max-w-none shrink-0 snap-start bg-legal-800/50 md:bg-transparent border border-legal-700 md:border-0 rounded-lg md:rounded-none p-6 md:p-0 md:pt-8 md:pb-4 md:pr-8 ${
-                  idx > 0 ? 'md:border-l md:border-legal-800 md:pl-8' : ''
-                }`}
-              >
-                <h3 className="font-serif text-xl font-semibold text-white mb-2.5 tracking-[0.01em]">
-                  {item.title}
-                </h3>
-                <p className="text-sm md:text-[15px] text-legal-200 leading-[1.7] tracking-[0.01em]">
-                  {item.body}
-                </p>
-              </div>
-            ))}
-          </MobileSwipeTrack>
-        </div>
-      </section>
-
-      {/* Act V — Honest Answers */}
-      <section id="questions" className="max-w-4xl mx-auto px-6 md:px-10 py-14 md:py-20">
-        <div className="mb-10 md:mb-12">
-          <h2 className="font-serif text-3xl font-bold text-legal-900 tracking-tight">
-            What to know before you step inside.
-          </h2>
-        </div>
-
-        <div className="border-t border-slate-200 divide-y divide-slate-200">
+      <PhotoSection id="questions" photo={faqPhoto} words="left" className="questions-photo">
+        <h2>Before you start.</h2>
+        <div className="photo-links">
           {FAQS.map((faq, idx) => {
             const isOpen = openFaq === idx;
             return (
@@ -443,24 +329,8 @@ const LandingPage: React.FC<LandingPageProps> = ({ onEnter, onJoin }) => {
             );
           })}
         </div>
-      </section>
-
-      {/* Act VI — Distinct Closing Conviction */}
-      <section className="family-photo play-photo">
-        <div>
-          <h2>Leave the child’s play to the children.</h2>
-          <p>No scorekeeping. No messages passed through the kids. You can start on your own, even if you never married.</p>
-          <p>Invite the other parent only if it’s safe and allowed.</p>
-          <button
-            type="button"
-            onClick={() => enter('dashboard')}
-            className="w-full md:w-auto min-h-[48px] inline-flex items-center justify-center gap-2.5 px-6 py-3.5 mt-6 bg-white hover:bg-legal-100 active:scale-[0.98] text-legal-900 text-sm font-semibold rounded-md transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            <span>Open Workspace</span>
-            <ArrowRight className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
-          </button>
-        </div>
-      </section>
+        <a className="scene-link" href="#start">Start a conversation <ArrowRight aria-hidden="true" size={18} /></a>
+      </PhotoSection>
 
       {/* Quiet Footer */}
       <footer className="bg-slate-50 border-t border-slate-200 py-8 px-6 md:px-10">
