@@ -1,0 +1,170 @@
+import React from 'react';
+import {
+  LayoutGrid,
+  MessageSquare,
+  Search,
+  FileText,
+  FolderOpen,
+  UserCheck,
+  ShieldAlert,
+  ArrowUpRight,
+} from 'lucide-react';
+import { ViewMode } from '../types';
+
+interface SidebarProps {
+  currentView: ViewMode;
+  onViewChange: (view: ViewMode) => void;
+  filesCount: number;
+  profileComplete: boolean;
+  onOpenDisclaimer: () => void;
+  onReturnHome: () => void;
+}
+
+const NAV_ITEMS: {
+  id: ViewMode;
+  label: string;
+  shortLabel: string;
+  icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
+}[] = [
+  { id: 'dashboard', label: 'Overview', shortLabel: 'Home', icon: LayoutGrid },
+  { id: 'assistant', label: 'Resolution', shortLabel: 'Resolve', icon: MessageSquare },
+  { id: 'research', label: 'Research', shortLabel: 'Research', icon: Search },
+  { id: 'drafting', label: 'Draft Motion', shortLabel: 'Draft', icon: FileText },
+  { id: 'files', label: 'Case Files', shortLabel: 'Files', icon: FolderOpen },
+  { id: 'profile', label: 'Case Profile', shortLabel: 'Profile', icon: UserCheck },
+];
+
+const Sidebar: React.FC<SidebarProps> = ({
+  currentView,
+  onViewChange,
+  filesCount,
+  profileComplete,
+  onOpenDisclaimer,
+  onReturnHome,
+}) => {
+  return (
+    <>
+      {/* Desktop / Tablet Sidebar */}
+      <aside className="hidden md:flex md:w-20 lg:w-64 bg-legal-900 text-white flex-col justify-between h-full shrink-0 border-r border-legal-800 no-print">
+        <div>
+          <div className="h-16 px-4 lg:px-6 flex items-center justify-center lg:justify-between border-b border-legal-800">
+            <button
+              type="button"
+              onClick={onReturnHome}
+              title="Return to landing overview"
+              className="font-serif text-lg font-semibold tracking-tight text-white hover:text-brass-200 transition-colors whitespace-nowrap cursor-pointer"
+            >
+              <span className="hidden lg:inline">SelfRep.AI</span>
+              <span className="lg:hidden">SR</span>
+            </button>
+            <button
+              type="button"
+              onClick={onReturnHome}
+              aria-label="Return to landing page"
+              title="Landing page"
+              className="hidden lg:inline-flex p-1.5 text-legal-400 hover:text-white rounded-md transition-colors cursor-pointer"
+            >
+              <ArrowUpRight className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
+            </button>
+          </div>
+
+          <nav aria-label="Workspace navigation" className="mt-6 px-2 lg:px-3 space-y-1">
+            {NAV_ITEMS.map((item) => {
+              const Icon = item.icon;
+              const isActive = currentView === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => onViewChange(item.id)}
+                  aria-current={isActive ? 'page' : undefined}
+                  title={item.label}
+                  className={`w-full flex items-center justify-center lg:justify-start gap-3 px-3 py-2.5 rounded-md text-sm font-medium transition-colors duration-150 cursor-pointer whitespace-nowrap ${
+                    isActive
+                      ? 'bg-legal-800 text-white'
+                      : 'text-legal-300 hover:bg-legal-800/60 hover:text-white'
+                  }`}
+                >
+                  <Icon
+                    className={`w-[18px] h-[18px] shrink-0 ${
+                      isActive ? 'text-brass-300' : 'text-legal-400'
+                    }`}
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
+                  <span className="hidden lg:inline truncate">{item.label}</span>
+                  {item.id === 'files' && filesCount > 0 && (
+                    <span className="hidden lg:inline ml-auto font-mono text-xs text-legal-300 tabular-nums">
+                      {filesCount}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </nav>
+        </div>
+
+        {/* Real Case Readiness Footer (zero fake subscription widgets or version slop) */}
+        <div className="p-3 lg:p-4 border-t border-legal-800 space-y-3">
+          <button
+            type="button"
+            onClick={() => onViewChange('profile')}
+            className="hidden lg:block w-full text-left px-3 py-2.5 rounded-md bg-legal-800/70 hover:bg-legal-800 border border-legal-700/80 transition-colors cursor-pointer"
+          >
+            <div className="flex items-center justify-between text-xs mb-1">
+              <span className="text-legal-300">Court Caption</span>
+              <span
+                className={`font-mono text-[11px] ${
+                  profileComplete ? 'text-emerald-300' : 'text-brass-300'
+                }`}
+              >
+                {profileComplete ? 'Ready' : 'Incomplete'}
+              </span>
+            </div>
+            <p className="text-xs text-legal-400 tabular-nums">
+              {filesCount} {filesCount === 1 ? 'case file' : 'case files'} indexed
+            </p>
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenDisclaimer}
+            className="w-full flex items-center justify-center lg:justify-start gap-2.5 px-3 py-2 rounded-md text-xs text-legal-300 hover:text-white hover:bg-legal-800/60 transition-colors cursor-pointer"
+          >
+            <ShieldAlert className="w-4 h-4 text-legal-400 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+            <span className="hidden lg:inline">Legal Disclaimer</span>
+          </button>
+        </div>
+      </aside>
+
+      {/* Mobile Bottom Navigation Bar (height 60px <= 15% viewport cap) */}
+      <nav
+        aria-label="Mobile workspace navigation"
+        className="md:hidden fixed bottom-0 left-0 right-0 h-[60px] bg-legal-900 text-legal-300 flex items-center justify-around px-1 z-40 border-t border-legal-800 pb-[env(safe-area-inset-bottom)] no-print"
+      >
+        {NAV_ITEMS.map((item) => {
+          const Icon = item.icon;
+          const isActive = currentView === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => onViewChange(item.id)}
+              aria-current={isActive ? 'page' : undefined}
+              className={`flex flex-col items-center justify-center min-w-[44px] min-h-[44px] px-1.5 rounded-md transition-colors cursor-pointer ${
+                isActive ? 'text-brass-300' : 'text-legal-300 hover:text-white'
+              }`}
+            >
+              <Icon className="w-[18px] h-[18px] mb-1" strokeWidth={isActive ? 2 : 1.5} aria-hidden="true" />
+              <span className="text-[10px] font-medium leading-none whitespace-nowrap">
+                {item.shortLabel}
+              </span>
+            </button>
+          );
+        })}
+      </nav>
+    </>
+  );
+};
+
+export default Sidebar;

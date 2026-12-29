@@ -1,0 +1,20 @@
+{
+  "short_name": "SelfRep.AI",
+  "name": "SelfRep.AI - Legal Assistant",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/924/924915.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/924/924915.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ],
+  "start_url": ".",
+  "display": "standalone",
+  "theme_color": "#102a43",
+  "background_color": "#f0f4f8"
+}
