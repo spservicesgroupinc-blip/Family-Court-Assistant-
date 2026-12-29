@@ -45,7 +45,7 @@ const DashboardView: React.FC<DashboardViewProps> = ({
       index: '02',
       title: 'Deep Legal Research',
       description:
-        'Search Indiana Code Title 31, appellate rulings, and recent General Assembly amendments with linked source citations.',
+        'Explore Indiana statutes and appellate rulings. Paid GLM Legal adds live search.',
       meta: 'Indiana Code & Appellate',
       ctaLabel: 'Open Legal Research',
     },
@@ -63,7 +63,7 @@ const DashboardView: React.FC<DashboardViewProps> = ({
       index: '04',
       title: 'Case File Repository',
       description:
-        'Upload PDFs, Word documents, and text logs so every motion and mediation session draws from the same factual record.',
+        'Upload documents and review the timeline. Select evidence separately for each request.',
       meta: `${files.length} ${files.length === 1 ? 'document' : 'documents'} saved`,
       ctaLabel: 'Open Case Files',
     },

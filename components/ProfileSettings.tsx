@@ -1,3 +1,4 @@
+import { FREE, LEGAL, getSettings, saveSettings } from '../services/openRouterService';
 import React, { useState } from 'react';
 import { Check } from 'lucide-react';
 import { UserProfile } from '../types';
@@ -5,13 +6,20 @@ import { buildIndianaCaption, getProfileCompleteness } from '../utils/legalForma
 
 interface ProfileSettingsProps {
   profile: UserProfile;
-  onSave: (profile: UserProfile) => void;
+  onSave: (profile: UserProfile) => Promise<boolean>;
   onNotify: (tone: 'success' | 'error' | 'info', message: string) => void;
 }
 
 const ProfileSettings: React.FC<ProfileSettingsProps> = ({ profile, onSave, onNotify }) => {
   const [formData, setFormData] = useState<UserProfile>(profile);
   const [justSaved, setJustSaved] = useState(false);
+
+  const [ai, setAi] = useState(getSettings);
+  const [configured,setConfigured] = useState<boolean | null>(null);
+  React.useEffect(()=>{
+    fetch('/api/openrouter',{cache:'no-store'}).then(r=>r.json())
+      .then(data=>setConfigured(data.configured===true)).catch(()=>setConfigured(false));
+  },[]);
 
   const caption = buildIndianaCaption(formData);
   const completeness = getProfileCompleteness(formData);
@@ -21,9 +29,9 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({ profile, onSave, onNo
     if (justSaved) setJustSaved(false);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    onSave(formData);
+    if (!(await onSave(formData))) return;
     setJustSaved(true);
     onNotify('success', 'Case caption profile saved.');
     setTimeout(() => setJustSaved(false), 3000);
@@ -37,18 +45,60 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({ profile, onSave, onNo
             <p className="text-xs font-medium text-legal-600 mb-2">
               Indiana Pleading Header · Local Browser Session
             </p>
-            <h1 className="font-serif text-3xl font-bold text-legal-900 tracking-tight">
-              Case Profile
-            </h1>
+            <h1 className="font-serif text-3xl font-bold text-legal-900 tracking-tight">Case Profile</h1>
             <p className="text-sm text-slate-600 mt-1">
-              Details entered here populate your court captions and pro se signature blocks
-              automatically.
+              Details entered here populate your court captions and pro se signature blocks automatically.
             </p>
           </div>
           <p className="font-mono text-xs text-slate-500 tabular-nums shrink-0">
             {completeness.filledCount} / {completeness.totalRequired} required fields complete
           </p>
         </header>
+
+        <form
+          className="mb-8 rounded-lg border border-slate-200 bg-white p-6"
+          onSubmit={(e) => {
+            e.preventDefault();
+            saveSettings(configured ? '' : ai.key, ai.model);
+            onNotify('success', 'OpenRouter settings applied.');
+          }}
+        >
+          <h2 className="font-serif text-xl font-bold text-legal-900">OpenRouter</h2>
+          <div className="mt-3 flex flex-wrap items-end gap-4 text-sm">
+            <label className="flex-1 min-w-48">
+              AI model
+              <select
+                className="mt-1 block w-full rounded border border-slate-300 p-2"
+                value={ai.model}
+                onChange={(e) => setAi({ ...ai, model: e.target.value })}
+              >
+                <option value={FREE}>Free Auto</option>
+                <option value={LEGAL}>GLM 5.3 FlashX Legal (paid)</option>
+              </select>
+            </label>
+            {configured === false && <label className="flex-1 min-w-48">
+              Temporary OpenRouter key
+              <input
+                className="mt-1 block w-full rounded border border-slate-300 p-2"
+                type="password"
+                autoComplete="off"
+                placeholder="sk-or-…"
+                value={ai.key}
+                onChange={(e) => setAi({ ...ai, key: e.target.value })}
+              />
+            </label>}
+            <button type="submit" className="rounded bg-legal-900 px-4 py-2 text-white">
+              Apply AI settings
+            </button>
+          </div>
+          <p className="mt-3 text-xs text-slate-600">
+            {configured === null ? 'Checking server settings…' : configured ? 'Server key configured.' : 'Server key missing. Set OPENROUTER_API_KEY in .env.local. A temporary key clears on refresh.'} AI requests send prompts and relevant case data to OpenRouter and its
+            providers.
+            {ai.model === FREE
+              ? ' Free Auto uses free models without live search.'
+              : ' GLM uses credits. Research and chat web searches can cost extra.'}
+          </p>
+        </form>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Form */}
@@ -99,7 +149,6 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({ profile, onSave, onNo
                   type="text"
                   value={formData.fullName}
                   onChange={(e) => handleChange('fullName', e.target.value)}
-                  placeholder="Sarah Miller"
                   className="w-full px-3.5 py-2.5 bg-white border border-slate-300 focus:border-legal-600 rounded-md text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-colors"
                 />
               </div>
@@ -116,7 +165,6 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({ profile, onSave, onNo
                   type="text"
                   value={formData.opponentName}
                   onChange={(e) => handleChange('opponentName', e.target.value)}
-                  placeholder="David Miller"
                   className="w-full px-3.5 py-2.5 bg-white border border-slate-300 focus:border-legal-600 rounded-md text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-colors"
                 />
               </div>
@@ -133,7 +181,6 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({ profile, onSave, onNo
                   type="text"
                   value={formData.causeNumber}
                   onChange={(e) => handleChange('causeNumber', e.target.value)}
-                  placeholder="49D01-2501-DC-004182"
                   className="w-full px-3.5 py-2.5 bg-white border border-slate-300 focus:border-legal-600 rounded-md font-mono text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-colors"
                 />
               </div>
@@ -150,7 +197,6 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({ profile, onSave, onNo
                   type="text"
                   value={formData.county}
                   onChange={(e) => handleChange('county', e.target.value)}
-                  placeholder="Marion"
                   className="w-full px-3.5 py-2.5 bg-white border border-slate-300 focus:border-legal-600 rounded-md text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-colors"
                 />
               </div>
@@ -168,7 +214,6 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({ profile, onSave, onNo
                 type="text"
                 value={formData.children}
                 onChange={(e) => handleChange('children', e.target.value)}
-                placeholder="A.M. (2018), L.M. (2020)"
                 className="w-full px-3.5 py-2.5 bg-white border border-slate-300 focus:border-legal-600 rounded-md text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-colors"
               />
             </div>
@@ -191,9 +236,7 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({ profile, onSave, onNo
 
           {/* Live Real-Time Court Caption Preview */}
           <aside className="lg:col-span-5 bg-white border border-slate-200 rounded-lg p-6 md:p-8">
-            <p className="text-xs font-medium text-brass-700 mb-4">
-              Live Indiana Court Caption Preview
-            </p>
+            <p className="text-xs font-medium text-brass-700 mb-4">Live Indiana Court Caption Preview</p>
             <div className="border-t border-b border-slate-200 py-5 space-y-4 font-serif text-sm text-slate-800">
               <div className="font-mono text-xs text-slate-700 space-y-1">
                 <p>{caption.stateLine}</p>
@@ -215,8 +258,8 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({ profile, onSave, onNo
               </div>
             </div>
             <p className="text-xs text-slate-500 mt-4 leading-relaxed">
-              Indiana Administrative Rule 9 recommends using initials for minor children in public
-              court filings.
+              Indiana Administrative Rule 9 recommends using initials for minor children in public court
+              filings.
             </p>
           </aside>
         </div>

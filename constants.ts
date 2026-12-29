@@ -47,11 +47,11 @@ export const MEDIATION_STARTERS: { label: string; prompt: string }[] = [
   {
     label: 'Propose make-up parenting time',
     prompt:
-      'Two scheduled weekend exchanges were missed last month. Help me draft a fair, child-focused make-up parenting time proposal.',
+      'Help me draft a fair, child-focused make-up parenting time proposal.',
   },
   {
     label: 'Structure a summer calendar',
     prompt:
-      'Walk me through dividing extended summer parenting time under the Indiana Parenting Time Guidelines before the April 1 notice deadline.',
+      'Walk me through dividing extended summer parenting time under the Indiana Parenting Time Guidelines.',
   },
 ];

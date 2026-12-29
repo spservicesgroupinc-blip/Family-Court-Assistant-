@@ -2,9 +2,13 @@ export interface CaseFile {
   id: string;
   name: string;
   type: string;
-  content: string; // Storing content as string for this demo
+  content: string;
   dateAdded: number;
-  summary?: string;
+  warning?: string;
+  origin?: 'upload' | 'ai';
+  model?: string;
+  references?: string;
+  reviewed?: boolean;
 }
 
 export interface ChatMessage {
@@ -12,7 +16,8 @@ export interface ChatMessage {
   role: 'user' | 'model';
   text: string;
   timestamp: number;
-  isThinking?: boolean;
+  model?: string;
+  references?: string;
   citations?: string[]; // URLs from grounding
 }
 
@@ -31,4 +36,23 @@ export interface ResearchResult {
   query: string;
   answer: string;
   sources: { title: string; uri: string }[];
+}
+export interface CaseNote {
+  id: string;
+  kind: string;
+  text: string;
+  date: string;
+  source?: string;
+  page?: number;
+  quote?: string;
+  confirmed: boolean;
+}
+export interface Workspace {
+  id: string;
+  name: string;
+  revision: number;
+  files: CaseFile[];
+  profile: UserProfile;
+  notes: CaseNote[];
+  messages: ChatMessage[];
 }

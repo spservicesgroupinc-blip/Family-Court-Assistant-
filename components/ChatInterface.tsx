@@ -1,12 +1,16 @@
+import { useCase } from './CaseContext';
+import { failure, useRequest, useSources } from './AIControls';
+import { recent } from '../services/context';
+import { getSettings, LEGAL } from '../services/openRouterService';
 import React, { useState, useEffect, useRef } from 'react';
 import { Send } from 'lucide-react';
 import { CaseFile, ChatMessage } from '../types';
-import { geminiService } from '../services/geminiService';
+import { openRouterService } from '../services/openRouterService';
 import { MEDIATION_STARTERS } from '../constants';
 
 interface ChatInterfaceProps {
   files: CaseFile[];
-  onUpload: (file: CaseFile) => void;
+  onUpload: (file: CaseFile) => Promise<boolean>;
   onNotify: (tone: 'success' | 'error' | 'info', message: string) => void;
 }
 
@@ -17,15 +21,15 @@ const formatTime = (timestamp: number) =>
   }).format(new Date(timestamp));
 
 const ChatInterface: React.FC<ChatInterfaceProps> = ({ files, onUpload, onNotify }) => {
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    {
-      id: 'welcome-1',
-      role: 'model',
-      text: 'I am ready to help you de-escalate disputes, prepare BIFF communications, and draft fair settlement proposals aligned with the Indiana Parenting Time Guidelines. Describe the current issue or pick a starting prompt below.',
-      timestamp: Date.now(),
-    },
-  ]);
+  const { current, update } = useCase();
+  const messages = current.messages;
+  const history = recent(messages);
+  const request = useRequest();
+  const [web, setWeb] = useState(false);
+  const [includeProfile, setIncludeProfile] = useState(false);
+  const [unsaved, setUnsaved] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState('');
+  const sources = useSources(input);
   const [isTyping, setIsTyping] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -35,21 +39,25 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ files, onUpload, onNotify
     }
   }, [messages, isTyping]);
 
-  const handleSaveProposal = (title: string, content: string) => {
-    const newFile: CaseFile = {
-      id: Date.now().toString(),
-      name: title,
-      type: 'Proposal',
-      content,
-      dateAdded: Date.now(),
-    };
-    onUpload(newFile);
-    onNotify('success', `Saved proposal "${title}" to Case Files.`);
+  const saveProposal = async (msg: ChatMessage) => {
+    if (
+      await onUpload({
+        id: crypto.randomUUID(),
+        name: 'Proposal — ' + new Date(msg.timestamp).toLocaleString(),
+        type: 'Proposal',
+        origin: 'ai',
+        model: msg.model,
+        references: [msg.references, ...(msg.citations ?? [])].filter(Boolean).join('\n'),
+        content: msg.text,
+        dateAdded: Date.now(),
+      })
+    )
+      onNotify('success', 'Proposal saved to Case Files.');
   };
 
   const sendMessage = async (overrideText?: string) => {
     const textToSend = (overrideText ?? input).trim();
-    if (!textToSend || isTyping) return;
+    if (!textToSend || isTyping || unsaved.length) return;
 
     const userMsg: ChatMessage = {
       id: Date.now().toString(),
@@ -58,43 +66,37 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ files, onUpload, onNotify
       timestamp: Date.now(),
     };
 
-    const nextHistory = messages.map((m) => ({
-      role: m.role,
-      parts: [{ text: m.text }],
-    }));
-
-    setMessages((prev) => [...prev, userMsg]);
-    if (!overrideText) setInput('');
+    if (sources.problem) return;
     setIsTyping(true);
-
+    const run = request.start();
     try {
-      const responseText = await geminiService.chatWithExpert(
-        userMsg.text,
-        files,
-        nextHistory,
-        handleSaveProposal
+      const response = await openRouterService.chatWithExpert(
+        textToSend,
+        sources.text + (includeProfile ? '\nProfile: ' + JSON.stringify(current.profile) : ''),
+        history,
+        run,
+        web,
       );
-      setMessages((prev) => [
-        ...prev,
+      run.signal.throwIfAborted();
+      const next: ChatMessage[] = [
+        ...messages,
+        userMsg,
         {
-          id: (Date.now() + 1).toString(),
+          id: crypto.randomUUID(),
           role: 'model',
-          text: responseText,
+          text: response.text,
           timestamp: Date.now(),
+          model: response.model,
+          references: sources.receipt,
+          citations: response.sources.map((s) => s.uri),
         },
-      ]);
-    } catch {
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: (Date.now() + 1).toString(),
-          role: 'model',
-          text: 'Connection interrupted while preparing a response. Please try sending your message again.',
-          timestamp: Date.now(),
-        },
-      ]);
-      onNotify('error', 'Could not reach the mediation assistant.');
+      ];
+      if (!(await update({ messages: next }))) setUnsaved(next);
+      setInput('');
+    } catch (e) {
+      onNotify('error', failure(e));
     } finally {
+      request.finish();
       setIsTyping(false);
     }
   };
@@ -111,22 +113,27 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ files, onUpload, onNotify
           </h1>
         </div>
         <p className="font-mono text-xs text-slate-500 tabular-nums shrink-0">
-          Grounded in {files.length} {files.length === 1 ? 'case file' : 'case files'}
+          {history.length} of {messages.length} messages included
+          {messages.length > 0 && !unsaved.length && (
+            <button
+              disabled={isTyping}
+              className="ml-2 underline"
+              onClick={() => {
+                if (window.confirm('Delete this case conversation?')) update({ messages: [] });
+              }}
+            >
+              Clear
+            </button>
+          )}
         </p>
       </header>
 
       {/* Editorial Transcript Stream (no cheap green handshake avatar bubbles) */}
-      <div
-        ref={scrollRef}
-        className="flex-1 overflow-y-auto legal-scroll py-6 space-y-6 pr-1"
-      >
-        {messages.map((msg) => {
+      <div ref={scrollRef} className="flex-1 overflow-y-auto legal-scroll py-6 space-y-6 pr-1">
+        {(unsaved.length ? unsaved : messages).map((msg) => {
           const isUser = msg.role === 'user';
           return (
-            <div
-              key={msg.id}
-              className={`flex flex-col ${isUser ? 'items-end' : 'items-start'}`}
-            >
+            <div key={msg.id} className={`flex flex-col ${isUser ? 'items-end' : 'items-start'}`}>
               <div className="flex items-center gap-2 mb-1.5 px-1 text-xs text-slate-500">
                 <span className="font-semibold text-legal-800">
                   {isUser ? 'You' : 'Resolution Mediator'}
@@ -136,18 +143,33 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ files, onUpload, onNotify
               </div>
               <div
                 className={`max-w-[92%] md:max-w-[80%] px-5 py-4 rounded-lg text-sm md:text-[15px] leading-[1.65] whitespace-pre-wrap ${
-                  isUser
-                    ? 'bg-legal-900 text-white'
-                    : 'bg-white text-slate-800 border border-slate-200'
+                  isUser ? 'bg-legal-900 text-white' : 'bg-white text-slate-800 border border-slate-200'
                 }`}
               >
                 {msg.text}
+                {!isUser && (
+                  <div className="text-xs text-slate-600 mt-3 break-words">
+                    {msg.model} {msg.references && <p>{msg.references}</p>}{' '}
+                    {msg.citations?.map((url) => (
+                      <a key={url} className="block underline" target="_blank" rel="noreferrer" href={url}>
+                        {url}
+                      </a>
+                    ))}
+                    <button
+                      type="button"
+                      className="underline block mt-1"
+                      onClick={() => saveProposal(msg)}
+                    >
+                      Save as proposal
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
           );
         })}
 
-        {messages.length === 1 && !isTyping && (
+        {messages.length === 0 && !isTyping && (
           <div className="pt-2">
             <p className="text-xs font-medium text-slate-500 mb-2.5">Suggested starting prompts</p>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -155,13 +177,11 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ files, onUpload, onNotify
                 <button
                   key={starter.label}
                   type="button"
-                  onClick={() => sendMessage(starter.prompt)}
+                  onClick={() => setInput(starter.prompt)}
                   className="text-left p-3.5 bg-white border border-slate-200 hover:border-legal-400 rounded-md transition-colors cursor-pointer"
                 >
                   <p className="text-xs font-semibold text-legal-900 mb-1">{starter.label}</p>
-                  <p className="text-xs text-slate-500 line-clamp-2 leading-relaxed">
-                    {starter.prompt}
-                  </p>
+                  <p className="text-xs text-slate-500 line-clamp-2 leading-relaxed">{starter.prompt}</p>
                 </button>
               ))}
             </div>
@@ -189,12 +209,42 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ files, onUpload, onNotify
           e.preventDefault();
           sendMessage();
         }}
-        className="pt-4 border-t border-slate-200 shrink-0"
+        className="pt-2 border-t border-slate-200 shrink-0 max-h-[52%] overflow-auto"
       >
+        {request.controls}
+        {unsaved.length > 0 && (
+          <button
+            type="button"
+            className="underline"
+            onClick={async () => {
+              if (await update({ messages: unsaved })) setUnsaved([]);
+            }}
+          >
+            Retry saving conversation
+          </button>
+        )}
+        {sources.picker}
+        <div className="flex flex-wrap gap-3 py-1 text-xs">
+          <label>
+            <input
+              type="checkbox"
+              checked={includeProfile}
+              onChange={(e) => setIncludeProfile(e.target.checked)}
+            />{' '}
+            Include profile
+          </label>
+          {getSettings().model === LEGAL && (
+            <label>
+              <input type="checkbox" checked={web} onChange={(e) => setWeb(e.target.checked)} /> Paid search
+              • shares chat context with search
+            </label>
+          )}
+        </div>
         <div className="flex items-end gap-2.5 bg-white border border-slate-300 focus-within:border-legal-600 rounded-lg p-2 transition-colors">
           <textarea
             aria-label="Describe the dispute or ask for a settlement proposal"
             rows={2}
+            disabled={isTyping || !!unsaved.length}
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => {
@@ -208,7 +258,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ files, onUpload, onNotify
           />
           <button
             type="submit"
-            disabled={!input.trim() || isTyping}
+            disabled={!input.trim() || isTyping || !!sources.problem || !!unsaved.length}
             aria-label="Send message"
             className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-legal-900 hover:bg-legal-800 active:scale-[0.98] disabled:opacity-40 text-white text-sm font-semibold rounded-md transition-all duration-150 shrink-0 cursor-pointer"
           >

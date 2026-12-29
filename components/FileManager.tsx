@@ -1,22 +1,15 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Upload, Search, Printer, Copy, Check, Trash2, X } from 'lucide-react';
-import * as pdfjsLib from 'pdfjs-dist';
-import mammoth from 'mammoth';
+import CaseNotes from './CaseNotes';
+import { extract } from '../services/extract';
+import { failure } from './AIControls';
 import { CaseFile } from '../types';
-import {
-  FileCategoryFilter,
-  countWords,
-  filterCaseFiles,
-  formatShortDate,
-} from '../utils/legalFormatting';
-
-pdfjsLib.GlobalWorkerOptions.workerSrc =
-  'https://esm.sh/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+import { FileCategoryFilter, countWords, filterCaseFiles, formatShortDate } from '../utils/legalFormatting';
 
 interface FileManagerProps {
   files: CaseFile[];
-  onUpload: (file: CaseFile) => void;
-  onDelete: (id: string) => void;
+  onUpload: (file: CaseFile) => Promise<boolean>;
+  onDelete: (id: string) => Promise<boolean>;
   onNotify: (tone: 'success' | 'error' | 'info', message: string) => void;
   initialSelectedFileId?: string | null;
   onClearInitialSelection?: () => void;
@@ -33,6 +26,9 @@ const FileManager: React.FC<FileManagerProps> = ({
   onClearInitialSelection,
 }) => {
   const [selectedFile, setSelectedFile] = useState<CaseFile | null>(null);
+  const controller = React.useRef<AbortController | null>(null);
+  useEffect(() => () => controller.current?.abort(), []);
+  const [stage, setStage] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState<FileCategoryFilter>('All');
@@ -57,11 +53,8 @@ const FileManager: React.FC<FileManagerProps> = ({
   }, [selectedFile]);
 
   const filteredFiles = useMemo(
-    () =>
-      filterCaseFiles(files, searchQuery, activeCategory).sort(
-        (a, b) => b.dateAdded - a.dateAdded
-      ),
-    [files, searchQuery, activeCategory]
+    () => filterCaseFiles(files, searchQuery, activeCategory).sort((a, b) => b.dateAdded - a.dateAdded),
+    [files, searchQuery, activeCategory],
   );
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -70,58 +63,26 @@ const FileManager: React.FC<FileManagerProps> = ({
     if (!file) return;
 
     setIsProcessing(true);
+    const run = new AbortController();
+    controller.current = run;
+    setStage('Reading document…');
     try {
-      let content = '';
-      let type = 'Text File';
-
-      if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
-        type = 'PDF Evidence';
-        const arrayBuffer = await file.arrayBuffer();
-        const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-        let fullText = '';
-        for (let i = 1; i <= pdf.numPages; i++) {
-          const page = await pdf.getPage(i);
-          const textContent = await page.getTextContent();
-          const pageText = textContent.items.map((item: any) => item.str).join(' ');
-          fullText += `--- Page ${i} ---\n${pageText}\n\n`;
-        }
-        content = fullText.trim();
-      } else if (
-        file.type ===
-          'application/vnd.openxmlformats-officedocument.wordprocessingml.document' ||
-        file.name.toLowerCase().endsWith('.docx')
-      ) {
-        type = 'Word Document';
-        const arrayBuffer = await file.arrayBuffer();
-        const result = await mammoth.extractRawText({ arrayBuffer });
-        content = result.value.trim();
-      } else {
-        type = 'Text File';
-        content = (await file.text()).trim();
-      }
-
-      if (!content) {
-        onNotify('error', 'No readable text could be extracted from that document.');
+      const extracted = await extract(file, setStage, run.signal);
+      if (files.some((f) => f.content === extracted.content)) {
+        onNotify('info', 'This text is already in Case Files.');
         return;
       }
-
-      const newFile: CaseFile = {
-        id: Date.now().toString(),
-        name: file.name,
-        type,
-        content,
-        dateAdded: Date.now(),
-      };
-      onUpload(newFile);
-      onNotify('success', `Added "${file.name}" to your case repository.`);
+      if (await onUpload(extracted)) {
+        onNotify('success', 'Document added. Check the extracted text before use.');
+        if (extracted.warning) setSelectedFile(extracted);
+      }
     } catch (error) {
-      console.error('File processing error:', error);
-      onNotify(
-        'error',
-        'Could not process that file. Please upload a valid PDF, Word (.docx), or plain text file.'
-      );
+      if (!run.signal.aborted) onNotify('error', failure(error));
     } finally {
-      setIsProcessing(false);
+      if (controller.current === run) {
+        setIsProcessing(false);
+        setStage('');
+      }
     }
   };
 
@@ -139,8 +100,8 @@ const FileManager: React.FC<FileManagerProps> = ({
     window.print();
   };
 
-  const confirmDelete = (id: string, name: string) => {
-    onDelete(id);
+  const confirmDelete = async (id: string, name: string) => {
+    if (!(await onDelete(id))) return;
     setConfirmDeleteId(null);
     if (selectedFile?.id === id) setSelectedFile(null);
     onNotify('info', `Removed "${name}" from case files.`);
@@ -163,18 +124,13 @@ const FileManager: React.FC<FileManagerProps> = ({
           <div className="relative bg-white md:rounded-lg border border-slate-200 w-full h-full md:h-auto md:max-w-4xl md:max-h-[90vh] flex flex-col overflow-hidden animate-sheet-enter">
             <div className="flex items-center justify-between gap-4 px-5 py-4 border-b border-slate-200 bg-slate-50 no-print">
               <div className="min-w-0">
-                <h3
-                  id="reader-doc-title"
-                  className="font-serif text-lg font-bold text-legal-900 truncate"
-                >
+                <h3 id="reader-doc-title" className="font-serif text-lg font-bold text-legal-900 truncate">
                   {selectedFile.name}
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
                   <span>{selectedFile.type}</span>
                   <span aria-hidden="true"> · </span>
-                  <span className="font-mono tabular-nums">
-                    {formatShortDate(selectedFile.dateAdded)}
-                  </span>
+                  <span className="font-mono tabular-nums">{formatShortDate(selectedFile.dateAdded)}</span>
                   <span aria-hidden="true"> · </span>
                   <span className="tabular-nums">
                     {countWords(selectedFile.content).toLocaleString()} words
@@ -218,7 +174,14 @@ const FileManager: React.FC<FileManagerProps> = ({
               className="flex-1 overflow-y-auto p-6 md:p-10 bg-white legal-scroll"
             >
               <div className="max-w-[68ch] mx-auto font-serif text-slate-800 text-sm md:text-base leading-[1.75] whitespace-pre-wrap">
+                {selectedFile.warning && <p className="p-3 bg-amber-50 text-sm">{selectedFile.warning}</p>}
+                {selectedFile.model && (
+                  <p className="no-print text-xs mb-3">AI output · {selectedFile.model}</p>
+                )}
                 {selectedFile.content}
+                {selectedFile.references && (
+                  <p className="no-print break-words text-xs">{selectedFile.references}</p>
+                )}
               </div>
             </div>
           </div>
@@ -232,12 +195,10 @@ const FileManager: React.FC<FileManagerProps> = ({
             <p className="text-xs font-medium text-legal-600 mb-2">
               Evidence &amp; Filing Index · Context Repository
             </p>
-            <h1 className="font-serif text-3xl font-bold text-legal-900 tracking-tight">
-              Case Files
-            </h1>
+            <h1 className="font-serif text-3xl font-bold text-legal-900 tracking-tight">Case Files</h1>
             <p className="text-sm text-slate-600 mt-1">
-              Upload PDF exhibits, Word documents (.docx), or plain text logs to ground your
-              motions and mediation sessions.
+              Upload PDF, Word, image or text files. English OCR runs locally. Only extracted text is
+              stored.
             </p>
           </div>
 
@@ -252,12 +213,28 @@ const FileManager: React.FC<FileManagerProps> = ({
               type="file"
               className="sr-only"
               onChange={handleFileChange}
-              accept=".txt,.md,.json,.csv,.pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+              accept=".png,.jpg,.jpeg,.webp,.txt,.md,.json,.csv,.pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
               disabled={isProcessing}
             />
           </label>
         </header>
 
+        {stage && (
+          <p role="status" className="text-sm mb-3">
+            {stage}{' '}
+            <button
+              className="underline"
+              onClick={() => {
+                controller.current?.abort();
+                setStage('');
+                setIsProcessing(false);
+              }}
+            >
+              Cancel
+            </button>
+          </p>
+        )}
+        <CaseNotes inspect={(id) => setSelectedFile(files.find((f) => f.id === id) ?? null)} />
         {/* Search & Category Filter Bar */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
           <div className="relative flex-1 max-w-md">
@@ -307,15 +284,13 @@ const FileManager: React.FC<FileManagerProps> = ({
               Your case repository is empty
             </p>
             <p className="text-sm text-slate-600 max-w-md mx-auto">
-              Upload court orders, parenting time schedules, financial declarations, or saved notes
-              using the Upload Document button above.
+              Upload court orders, parenting time schedules, financial declarations, or saved notes using
+              the Upload Document button above.
             </p>
           </div>
         ) : filteredFiles.length === 0 ? (
           <div className="bg-white border border-slate-200 rounded-lg py-12 px-6 text-center">
-            <p className="text-sm font-semibold text-legal-900 mb-1">
-              No matching case files found
-            </p>
+            <p className="text-sm font-semibold text-legal-900 mb-1">No matching case files found</p>
             <p className="text-sm text-slate-600 mb-4">
               Try clearing your search term or switching back to all document categories.
             </p>
@@ -354,9 +329,7 @@ const FileManager: React.FC<FileManagerProps> = ({
                         {countWords(file.content).toLocaleString()} words
                       </span>
                       <span aria-hidden="true"> · </span>
-                      <span className="font-mono tabular-nums">
-                        {formatShortDate(file.dateAdded)}
-                      </span>
+                      <span className="font-mono tabular-nums">{formatShortDate(file.dateAdded)}</span>
                     </p>
                   </button>
 

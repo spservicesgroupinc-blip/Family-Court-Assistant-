@@ -1,3 +1,6 @@
+import { emptyCase, openCases, writeCase } from './services/workspace';
+import { CaseContext } from './components/CaseContext';
+import type { Workspace } from './types';
 import React, { useState, useEffect, useCallback } from 'react';
 import { Download } from 'lucide-react';
 import Sidebar from './components/Sidebar';
@@ -11,16 +14,7 @@ import ChatInterface from './components/ChatInterface';
 import ProfileSettings from './components/ProfileSettings';
 import Toast, { ToastNotice } from './components/Toast';
 import { ViewMode, CaseFile, UserProfile } from './types';
-import { SEED_CASE_FILES, getProfileCompleteness } from './utils/legalFormatting';
-
-const EMPTY_PROFILE: UserProfile = {
-  fullName: '',
-  opponentName: '',
-  causeNumber: '',
-  children: '',
-  county: '',
-  role: 'Petitioner',
-};
+import { getProfileCompleteness } from './utils/legalFormatting';
 
 const App: React.FC = () => {
   const [showLanding, setShowLanding] = useState<boolean>(() => {
@@ -38,35 +32,23 @@ const App: React.FC = () => {
   const [currentView, setCurrentView] = useState<ViewMode>('dashboard');
   const [selectedFileIdForReader, setSelectedFileIdForReader] = useState<string | null>(null);
 
-  const [caseFiles, setCaseFiles] = useState<CaseFile[]>(() => {
-    try {
-      const saved = localStorage.getItem('caseFiles');
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed)) return parsed;
-      }
-    } catch {
-      // Fall back to starter records if stored JSON is malformed
-    }
-    return SEED_CASE_FILES;
-  });
-
-  const [userProfile, setUserProfile] = useState<UserProfile>(() => {
-    try {
-      const saved = localStorage.getItem('userProfile');
-      if (saved) return { ...EMPTY_PROFILE, ...JSON.parse(saved) };
-    } catch {
-      // Use empty profile fallback
-    }
-    return EMPTY_PROFILE;
-  });
+  const [workspace, setWorkspace] = useState<Awaited<ReturnType<typeof openCases>>>();
+  const [storageError, setStorageError] = useState('');
+  const [saving, setSaving] = useState(false);
+  const busy = React.useRef(false);
+  const { files: caseFiles = [], profile: userProfile } = workspace?.current ?? {};
+  useEffect(() => {
+    openCases()
+      .then(setWorkspace)
+      .catch(() =>
+        setStorageError(
+          'Could not open local case storage. Check browser storage and reload. Your previous data has been retained.',
+        ),
+      );
+  }, []);
 
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
   const [toast, setToast] = useState<ToastNotice | null>(null);
-
-  useEffect(() => {
-    localStorage.setItem('caseFiles', JSON.stringify(caseFiles));
-  }, [caseFiles]);
 
   useEffect(() => {
     const handler = (e: Event) => {
@@ -85,18 +67,63 @@ const App: React.FC = () => {
     }, 4000);
   }, []);
 
-  const handleUpload = useCallback((file: CaseFile) => {
-    setCaseFiles((prev) => [file, ...prev]);
-  }, []);
+  const update = async (patch: Partial<Workspace>) => {
+    if (!workspace || busy.current) {
+      notify('error', 'A save is in progress. Please retry.');
+      return false;
+    }
+    busy.current = true;
+    setSaving(true);
+    try {
+      const current = await writeCase({ ...workspace.current, ...patch });
+      setWorkspace({ ...workspace, current });
+      setStorageError('');
+      return true;
+    } catch (error) {
+      setStorageError(
+        error instanceof Error && error.message.includes('another tab')
+          ? error.message
+          : 'Save failed. Check browser storage space. Keep this page open and try again.',
+      );
+      return false;
+    } finally {
+      busy.current = false;
+      setSaving(false);
+    }
+  };
 
-  const handleDelete = useCallback((id: string) => {
-    setCaseFiles((prev) => prev.filter((f) => f.id !== id));
-  }, []);
+  const switchCase = async (id: string) => {
+    if (!workspace || busy.current) return;
+    const name = id ? '' : window.prompt('New case name')?.trim();
+    if (!id && !name) return;
+    if (name && workspace.cases.some((c) => c.name.toLowerCase() === name.toLowerCase())) {
+      notify('error', 'Choose a different case name.');
+      return;
+    }
+    busy.current = true;
+    setSaving(true);
+    try {
+      const next = name ? (await writeCase(emptyCase(name))).id : id;
+      sessionStorage.setItem('activeCase', next);
+      setWorkspace(await openCases());
+      setSelectedFileIdForReader(null);
+      setCurrentView('dashboard');
+      setStorageError('');
+    } catch {
+      notify('error', 'Could not open that case. Check local storage.');
+    } finally {
+      busy.current = false;
+      setSaving(false);
+    }
+  };
 
-  const handleSaveProfile = useCallback((profile: UserProfile) => {
-    setUserProfile(profile);
-    localStorage.setItem('userProfile', JSON.stringify(profile));
-  }, []);
+  const handleUpload = (file: CaseFile) => update({ files: [file, ...caseFiles] });
+  const handleDelete = (id: string) =>
+    update({
+      files: caseFiles.filter((f) => f.id !== id),
+      notes: workspace!.current.notes.filter((n) => n.source !== id),
+    });
+  const handleSaveProfile = (profile: UserProfile) => update({ profile });
 
   const handleEnterWorkspace = (initialView?: ViewMode) => {
     if (initialView) setCurrentView(initialView);
@@ -120,6 +147,12 @@ const App: React.FC = () => {
     deferredPrompt.userChoice.then(() => setDeferredPrompt(null));
   };
 
+  if (!workspace || !userProfile)
+    return (
+      <p className="p-8" role="status">
+        {storageError || 'Opening cases…'}
+      </p>
+    );
   const profileCompleteness = getProfileCompleteness(userProfile);
 
   if (showLanding) {
@@ -153,48 +186,75 @@ const App: React.FC = () => {
         </div>
       )}
 
-      <main className="flex-1 h-full overflow-hidden relative w-full">
-        {currentView === 'dashboard' && (
-          <DashboardView
-            onViewChange={setCurrentView}
-            files={caseFiles}
-            profile={userProfile}
-            onInspectFile={handleInspectFileFromDashboard}
-          />
-        )}
-        {currentView === 'assistant' && (
-          <ChatInterface files={caseFiles} onUpload={handleUpload} onNotify={notify} />
-        )}
-        {currentView === 'research' && (
-          <ResearchTool onSave={handleUpload} onNotify={notify} />
-        )}
-        {currentView === 'drafting' && (
-          <MotionDrafter
-            files={caseFiles}
-            profile={userProfile}
-            onSave={handleUpload}
-            onNavigate={setCurrentView}
-            onNotify={notify}
-          />
-        )}
-        {currentView === 'files' && (
-          <FileManager
-            files={caseFiles}
-            onUpload={handleUpload}
-            onDelete={handleDelete}
-            onNotify={notify}
-            initialSelectedFileId={selectedFileIdForReader}
-            onClearInitialSelection={() => setSelectedFileIdForReader(null)}
-          />
-        )}
-        {currentView === 'profile' && (
-          <ProfileSettings
-            profile={userProfile}
-            onSave={handleSaveProfile}
-            onNotify={notify}
-          />
-        )}
-      </main>
+      <CaseContext.Provider value={{ current: workspace.current, update }}>
+        <main
+          key={workspace.current.id}
+          className="flex flex-col flex-1 min-w-0 h-full overflow-hidden relative w-full"
+        >
+          <div className="no-print bg-white border-b border-slate-200 px-5 py-2 text-sm flex gap-3 items-center">
+            <label className="font-medium" htmlFor="active-case">
+              Case
+            </label>
+            <select
+              id="active-case"
+              className="max-w-[45%] p-1"
+              value={workspace.current.id}
+              disabled={saving}
+              onChange={(e) => switchCase(e.target.value)}
+            >
+              {workspace.cases.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+            <button disabled={saving} onClick={() => switchCase('')} className="text-legal-700 underline">
+              New case
+            </button>
+          </div>
+          {storageError && (
+            <p role="alert" className="p-2 bg-red-50 text-red-800">
+              {storageError}
+            </p>
+          )}
+          <div className="flex-1 min-h-0">
+            {currentView === 'dashboard' && (
+              <DashboardView
+                onViewChange={setCurrentView}
+                files={caseFiles}
+                profile={userProfile}
+                onInspectFile={handleInspectFileFromDashboard}
+              />
+            )}
+            {currentView === 'assistant' && (
+              <ChatInterface files={caseFiles} onUpload={handleUpload} onNotify={notify} />
+            )}
+            {currentView === 'research' && <ResearchTool onSave={handleUpload} onNotify={notify} />}
+            {currentView === 'drafting' && (
+              <MotionDrafter
+                files={caseFiles}
+                profile={userProfile}
+                onSave={handleUpload}
+                onNavigate={setCurrentView}
+                onNotify={notify}
+              />
+            )}
+            {currentView === 'files' && (
+              <FileManager
+                files={caseFiles}
+                onUpload={handleUpload}
+                onDelete={handleDelete}
+                onNotify={notify}
+                initialSelectedFileId={selectedFileIdForReader}
+                onClearInitialSelection={() => setSelectedFileIdForReader(null)}
+              />
+            )}
+            {currentView === 'profile' && (
+              <ProfileSettings profile={userProfile} onSave={handleSaveProfile} onNotify={notify} />
+            )}
+          </div>
+        </main>
+      </CaseContext.Provider>
     </div>
   );
 };

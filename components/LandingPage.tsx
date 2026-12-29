@@ -7,8 +7,6 @@ interface LandingPageProps {
   onEnter: (initialView?: ViewMode) => void;
 }
 
-type PreviewTab = 'motion' | 'research' | 'proposal';
-
 const FAQS = [
   {
     q: 'Can I represent myself effectively in Indiana family court?',
@@ -19,8 +17,8 @@ const FAQS = [
     a: 'No. SelfRep.AI is a legal research, case-organization, and drafting workspace—not a law firm. Many parents use it to do the heavy preparation, draft initial filings, and organize exhibits themselves, consulting limited-scope counsel only when a hearing requires courtroom representation.',
   },
   {
-    q: 'Where do my case files and personal records live?',
-    a: 'Your uploaded PDFs, notes, case caption profile, and saved drafts stay inside your local browser session. Nothing is listed publicly or shared with third-party data brokers.',
+    q: 'Where are my case files and personal details stored?',
+    a: 'Your browser stores files, drafts and profile details locally. AI requests send prompts and case information to OpenRouter and its providers. Paid web searches may also send queries to search providers.',
   },
   {
     q: 'Which Indiana authorities does the workspace reference?',
@@ -29,7 +27,6 @@ const FAQS = [
 ];
 
 const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
-  const [activePreview, setActivePreview] = useState<PreviewTab>('motion');
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   return (
@@ -128,184 +125,11 @@ const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
             </div>
           </div>
 
-          {/* Interactive Authentic Indiana Court Document Sheet */}
-          <div className="lg:col-span-6 flex flex-col">
-            <div className="bg-white border border-slate-200 rounded-lg flex flex-col h-full overflow-hidden">
-              <div className="flex items-center justify-between gap-3 px-4 md:px-5 py-2 border-b border-slate-200 bg-legal-50/60">
-                <div
-                  role="tablist"
-                  aria-label="Sample document previews"
-                  className="flex items-center gap-1 overflow-x-auto [scrollbar-width:none]"
-                >
-                  {(
-                    [
-                      { id: 'motion', label: 'Motion Draft' },
-                      { id: 'research', label: 'Statute Memo' },
-                      { id: 'proposal', label: 'Settlement' },
-                    ] as const
-                  ).map((tab) => (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={activePreview === tab.id}
-                      onClick={() => setActivePreview(tab.id)}
-                      className={`min-h-[40px] px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                        activePreview === tab.id
-                          ? 'bg-white text-legal-900 border border-slate-200'
-                          : 'text-slate-600 hover:text-legal-900'
-                      }`}
-                    >
-                      {tab.label}
-                    </button>
-                  ))}
-                </div>
-                <span className="hidden sm:inline font-mono text-[11px] text-slate-500 tabular-nums whitespace-nowrap">
-                  IC Title 31
-                </span>
-              </div>
-
-              <div className="p-5 md:p-8 flex-1 font-serif text-slate-800 text-sm leading-relaxed">
-                {activePreview === 'motion' && (
-                  <div className="space-y-4">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pb-4 border-b border-slate-200 font-mono text-xs text-slate-700">
-                      <div className="space-y-0.5">
-                        <p>STATE OF INDIANA</p>
-                        <p>COUNTY OF MARION</p>
-                      </div>
-                      <div className="sm:text-right space-y-0.5">
-                        <p>IN THE MARION SUPERIOR COURT</p>
-                        <p className="tabular-nums text-legal-800 font-medium">
-                          CAUSE NO. 49D01-2501-DC-004182
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="text-center pt-1">
-                      <p className="font-semibold tracking-wide text-legal-900 text-xs uppercase">
-                        Verified Motion to Modify Parenting Time
-                      </p>
-                    </div>
-
-                    <p className="text-slate-700">
-                      Comes now Petitioner, self-represented, and respectfully moves the Court
-                      pursuant to{' '}
-                      <span className="font-mono text-xs text-legal-800">IC 31-17-4-2</span> for an
-                      Order modifying the existing parenting time schedule, and in support thereof
-                      states:
-                    </p>
-
-                    <ol className="list-decimal pl-5 space-y-2 text-slate-700">
-                      <li>
-                        Modification serves the best interests of the minor child and restores
-                        consistent weekday school-night stability.
-                      </li>
-                      <li>
-                        Petitioner has documented all scheduled exchanges and written notice
-                        attempts in Exhibit A attached hereto.
-                      </li>
-                    </ol>
-
-                    <div className="pt-4 border-t border-slate-100 flex items-center justify-between font-sans text-xs text-slate-500">
-                      <span>Pro Se Verification Block Included</span>
-                      <span className="font-mono tabular-nums">Page 1 of 3</span>
-                    </div>
-                  </div>
-                )}
-
-                {activePreview === 'research' && (
-                  <div className="space-y-4">
-                    <div className="pb-4 border-b border-slate-200 flex items-baseline justify-between gap-4">
-                      <div>
-                        <p className="font-sans text-xs font-medium text-brass-700 mb-1">
-                          Indiana Statutory &amp; Case Law Memorandum
-                        </p>
-                        <h2 className="font-serif text-base font-bold text-legal-900">
-                          Relocation Notice Requirements Under IC 31-17-2.2
-                        </h2>
-                      </div>
-                      <span className="font-mono text-xs text-slate-500 tabular-nums shrink-0">
-                        2025 Review
-                      </span>
-                    </div>
-
-                    <div>
-                      <p className="font-sans text-xs font-semibold text-legal-900 mb-1">
-                        Governing Rule
-                      </p>
-                      <p className="text-slate-700">
-                        A relocating individual must file notice with the court and serve all
-                        nonrelocating individuals not later than{' '}
-                        <span className="font-semibold text-legal-900">30 days</span> before the
-                        intended move unless a statutory exemption applies under{' '}
-                        <span className="font-mono text-xs text-legal-800">IC 31-17-2.2-1(b)</span>.
-                      </p>
-                    </div>
-
-                    <div>
-                      <p className="font-sans text-xs font-semibold text-legal-900 mb-1">
-                        Burden of Proof Analysis
-                      </p>
-                      <p className="text-slate-700">
-                        Once a timely response is filed within 20 days, the relocating parent bears
-                        the initial burden of showing the proposed move is made in good faith and
-                        for a legitimate reason before the burden shifts on best interests.
-                      </p>
-                    </div>
-
-                    <div className="pt-4 border-t border-slate-100 flex items-center justify-between font-sans text-xs text-slate-500">
-                      <span>Indiana General Assembly &amp; Appellate Sources</span>
-                      <span className="font-mono tabular-nums">4 citations</span>
-                    </div>
-                  </div>
-                )}
-
-                {activePreview === 'proposal' && (
-                  <div className="space-y-4">
-                    <div className="pb-4 border-b border-slate-200 flex items-baseline justify-between gap-4">
-                      <div>
-                        <p className="font-sans text-xs font-medium text-legal-600 mb-1">
-                          BIFF Co-Parenting &amp; Settlement Proposal
-                        </p>
-                        <h2 className="font-serif text-base font-bold text-legal-900">
-                          Proposed Holiday &amp; Make-Up Schedule
-                        </h2>
-                      </div>
-                      <span className="font-mono text-xs text-slate-500 tabular-nums shrink-0">
-                        IPTG Sec. II
-                      </span>
-                    </div>
-
-                    <p className="text-slate-700">
-                      To avoid a contested hearing and keep the children&apos;s school routine
-                      predictable, I propose the following schedule consistent with the Indiana
-                      Parenting Time Guidelines:
-                    </p>
-
-                    <div className="border-t border-b border-slate-200 divide-y divide-slate-100 font-sans text-xs">
-                      <div className="py-2.5 flex justify-between gap-4">
-                        <span className="font-medium text-slate-900">Winter Break Segment 1</span>
-                        <span className="font-mono text-slate-600 tabular-nums">Dec 20 – Dec 26</span>
-                      </div>
-                      <div className="py-2.5 flex justify-between gap-4">
-                        <span className="font-medium text-slate-900">Exchange Location</span>
-                        <span className="text-slate-600">Curbside at School / Neutral Lot</span>
-                      </div>
-                      <div className="py-2.5 flex justify-between gap-4">
-                        <span className="font-medium text-slate-900">Response Window</span>
-                        <span className="font-mono text-slate-600 tabular-nums">48 Hours Written</span>
-                      </div>
-                    </div>
-
-                    <div className="pt-1 flex items-center justify-between font-sans text-xs text-slate-500">
-                      <span>Saved directly to Case Files for court exhibit log</span>
-                      <span className="font-mono">BIFF Tone</span>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
+          <aside className="lg:col-span-6 self-center rounded-lg border border-slate-200 bg-white p-8">
+            <h2 className="font-serif text-2xl text-legal-900">Set up your case</h2>
+            <p className="mt-3 mb-5 text-slate-600">Add your court caption and choose your AI model in Case Profile. Free Auto works without live search. GLM Legal uses paid credits and supports web research.</p>
+            <button type="button" onClick={() => onEnter('profile')} className="font-semibold text-legal-800 underline">Open Case Profile</button>
+          </aside>
         </div>
       </section>
 
@@ -389,8 +213,7 @@ const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
                     Direct Statutory Grounding
                   </dt>
                   <dd className="text-sm md:text-[15px] text-slate-700 leading-relaxed">
-                    Anchor every request in Indiana Code Title 31 and recent appellate rulings so
-                    the courtroom stays focused on law rather than theater.
+                    Check draft citations against current Indiana statutes and appellate decisions.
                   </dd>
                 </div>
                 <div className="py-4">
@@ -471,11 +294,10 @@ const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
                 <span className="text-xs text-slate-500">Indiana Code &amp; Appellate</span>
               </div>
               <h3 className="font-serif text-xl md:text-2xl font-bold text-legal-900 mb-3">
-                Live Statutory Research
+                Indiana Legal Research
               </h3>
               <p className="text-sm md:text-base text-slate-600 leading-relaxed">
-                Verify Indiana Supreme Court rulings, Court of Appeals precedent, and recent General
-                Assembly amendments—saved straight to your case file with linked authorities.
+                Prepare preliminary Indiana research memos or use paid GLM Legal for web search and source links.
               </p>
             </div>
             <div className="mt-7 pt-4 border-t border-slate-100 flex items-center justify-between text-sm font-semibold text-legal-900">
@@ -530,9 +352,7 @@ const LandingPage: React.FC<LandingPageProps> = ({ onEnter }) => {
                 Grounded Case File Repository
               </h3>
               <p className="text-sm md:text-base text-slate-600 leading-relaxed max-w-xl">
-                Upload prior orders, school records, and exchange logs once. Extracted text feeds
-                directly into your mediation sessions and drafted motions so your entire record
-                stays consistent.
+                Upload court orders, parenting logs, and PDF exhibits once. Choose which excerpts to share with each request.
               </p>
             </div>
             <div className="mt-7 pt-4 border-t border-slate-100 flex items-center justify-between text-sm font-semibold text-legal-900">

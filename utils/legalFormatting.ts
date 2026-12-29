@@ -222,39 +222,3 @@ export function validateMotionDraftInput(
     instructionsError,
   };
 }
-
-export const SEED_CASE_FILES: CaseFile[] = [
-  {
-    id: 'seed-iptg-2024',
-    name: 'Indiana Parenting Time Guidelines — Reference Notes.txt',
-    type: 'Research',
-    dateAdded: new Date('2026-12-10T14:30:00Z').getTime(),
-    content: `INDIANA PARENTING TIME GUIDELINES — KEY REFERENCE PROVISIONS
-
-Section I. General Rules Applicable to Parenting Time
-1. Communications: Both parents shall keep each other advised of current residence addresses, telephone numbers, and email addresses. Reasonable telephone and electronic communication with the child shall not be unreasonably withheld.
-2. Opportunity for Additional Parenting Time (Right of First Refusal): When it becomes necessary that a child be cared for by a person other than a parent or a responsible household family member, the parent needing childcare shall first offer the other parent the opportunity for additional parenting time if providing care is practical considering time and distance.
-3. Exchanges & Punctuality: Parents shall arrive promptly for scheduled exchanges and maintain calm, child-focused communication during transitions.
-
-Section II. Specific Parenting Time Provisions (Children Age 5 and Older)
-- Regular Parenting Time: Alternating weekends from Friday at 6:00 P.M. until Sunday at 6:00 P.M., plus one evening per week for up to four hours.
-- Holiday Schedule: Major holidays alternate annually unless modified by written agreement or court order.
-- Extended Summer Parenting Time: One-half of the summer vacation, with notice of dates provided by April 1 each calendar year.
-
-Statutory Cross-Reference: Indiana Code IC 31-17-4-1 & IC 31-17-4-2 (Modification of Parenting Time Orders).`,
-  },
-  {
-    id: 'seed-exchange-log',
-    name: 'Parenting Time Exchange & Communication Log.txt',
-    type: 'Text File',
-    dateAdded: new Date('2026-12-18T09:15:00Z').getTime(),
-    content: `CHRONOLOGICAL EXCHANGE & COMMUNICATION LOG (SAMPLE RECORD)
-
-Nov 14, 2026 — 6:00 PM: Scheduled Friday exchange at school pickup. Completed on time without incident.
-Nov 21, 2026 — 5:42 PM: Written message sent requesting confirmation of Thanksgiving exchange window per Section II(F) holiday rotation. No response until Nov 24 at 8:15 PM.
-Dec 04, 2026 — 6:00 PM: Friday pickup delayed by 45 minutes due to unannounced schedule change. Child was ready at 6:45 PM; makeup time requested in writing via BIFF format.
-Dec 12, 2026 — 10:00 AM: Sent written proposal for winter break exchange times and pediatrician appointment coordination.
-
-Note: Replace or delete these sample records once you upload your own PDF, Word, or text case files.`,
-  },
-];

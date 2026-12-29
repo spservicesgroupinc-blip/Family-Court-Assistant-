@@ -8,7 +8,6 @@ import {
   parseLegalMarkdown,
   parseInlineBold,
   validateMotionDraftInput,
-  SEED_CASE_FILES,
 } from './legalFormatting';
 import { UserProfile } from '../types';
 
@@ -55,15 +54,19 @@ test('getProfileCompleteness detects missing fields accurately', () => {
 });
 
 test('filterCaseFiles filters by query and normalized category', () => {
-  const allResearch = filterCaseFiles(SEED_CASE_FILES, '', 'Research');
+  const files = [
+    { id: 'a', name: 'A', content: '', type: 'Research' as const, dateAdded: 1 },
+    { id: 'b', name: 'B', content: 'thanksgiving', type: 'Text File' as const, dateAdded: 2 },
+  ];
+  const allResearch = filterCaseFiles(files, '', 'Research');
   assert.equal(allResearch.length, 1);
-  assert.equal(allResearch[0].id, 'seed-iptg-2024');
+  assert.equal(allResearch[0].id, 'a');
 
-  const queryMatch = filterCaseFiles(SEED_CASE_FILES, 'thanksgiving', 'All');
+  const queryMatch = filterCaseFiles(files, 'thanksgiving', 'All');
   assert.equal(queryMatch.length, 1);
-  assert.equal(queryMatch[0].id, 'seed-exchange-log');
+  assert.equal(queryMatch[0].id, 'b');
 
-  const noMatch = filterCaseFiles(SEED_CASE_FILES, 'nonexistent-statute', 'All');
+  const noMatch = filterCaseFiles(files, 'nonexistent-statute', 'All');
   assert.equal(noMatch.length, 0);
 });
 
