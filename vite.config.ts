@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { localOpenRouter } from './server/openrouter';
 import fs from 'node:fs';
 import path from 'path';
@@ -23,6 +24,28 @@ export default defineConfig({
     localOpenRouter(),
     react(),
     tailwindcss(),
+    {
+      name: 'offline-shell',
+      apply: 'build',
+      enforce: 'post',
+      generateBundle: {
+        order: 'post',
+        handler(_, bundle) {
+          const worker = fs.readFileSync('sw.js', 'utf8');
+          const files = ['manifest.json', 'grown-ups.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
+          const hash = createHash('sha256').update(worker);
+          for (const file of files) hash.update(fs.readFileSync(path.join('public', file)));
+          for (const item of Object.values(bundle)) {
+            if (!item.fileName.startsWith('assets/') && item.fileName !== 'index.html') continue;
+            files.push(item.fileName);
+            hash.update(item.fileName).update(item.type === 'asset' ? item.source : item.code);
+          }
+          if (!files.includes('index.html')) this.error('Missing offline entry point');
+          const config = { version: hash.digest('hex').slice(0, 16), urls: files.map(f => '/' + f) };
+          this.emitFile({ type: 'asset', fileName: 'sw.js', source: 'const shell = ' + JSON.stringify(config) + ';\n' + worker });
+        },
+      },
+    },
     {
       name: 'local-document-readers',
       configureServer(server) {

@@ -115,14 +115,14 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ files, onUpload, onNotify
   };
 
   return (
-    <div className="flex flex-col h-full max-w-4xl mx-auto px-6 md:px-10 pt-8 pb-[76px] md:pb-8">
+    <div className="coach flex flex-col h-full max-w-4xl mx-auto px-6 md:px-10 pt-8 pb-4 md:pb-8">
       <header className="pb-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-end justify-between gap-2 shrink-0">
         <div>
           <p className="text-xs font-medium text-legal-600 mb-1.5">
             {situation ? situation.label + '. ' : ''}Private coaching, saved in this browser
           </p>
           <h1 className="font-serif text-2xl md:text-3xl font-bold text-legal-900 tracking-tight">
-            Conflict Resolution Center
+            Work through a disagreement
           </h1>
         </div>
         <p className="font-mono text-xs text-slate-500 tabular-nums shrink-0">
@@ -274,7 +274,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ files, onUpload, onNotify
               }
             }}
             placeholder="Describe the dispute, paste a message to de-escalate, or request a settlement proposal…"
-            className="flex-1 px-2.5 py-2 text-sm md:text-base text-slate-900 placeholder:text-slate-400 outline-none resize-none max-h-36 leading-relaxed"
+            className="min-w-0 flex-1 px-2.5 py-2 text-sm md:text-base text-slate-900 placeholder:text-slate-400 outline-none resize-none max-h-36 leading-relaxed"
           />
           <MicButton value={input} onText={setInput} onError={(m) => onNotify('error', m)} />
           <button

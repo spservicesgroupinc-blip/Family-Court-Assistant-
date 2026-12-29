@@ -2,7 +2,6 @@ import { emptyCase, openCases, writeCase } from './services/workspace';
 import { CaseContext } from './components/CaseContext';
 import type { Workspace } from './types';
 import React, { useState, useEffect, useCallback } from 'react';
-import { Download } from 'lucide-react';
 import Sidebar from './components/Sidebar';
 import DisclaimerModal from './components/DisclaimerModal';
 import LandingPage from './components/LandingPage';
@@ -48,17 +47,7 @@ const App: React.FC = () => {
       );
   }, []);
 
-  const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
   const [toast, setToast] = useState<ToastNotice | null>(null);
-
-  useEffect(() => {
-    const handler = (e: Event) => {
-      e.preventDefault();
-      setDeferredPrompt(e);
-    };
-    window.addEventListener('beforeinstallprompt', handler);
-    return () => window.removeEventListener('beforeinstallprompt', handler);
-  }, []);
 
   const notify = useCallback((tone: 'success' | 'error' | 'info', message: string) => {
     const id = Date.now().toString();
@@ -176,12 +165,6 @@ const App: React.FC = () => {
     setCurrentView('files');
   };
 
-  const handleInstallClick = () => {
-    if (!deferredPrompt) return;
-    deferredPrompt.prompt();
-    deferredPrompt.userChoice.then(() => setDeferredPrompt(null));
-  };
-
   if (!workspace || !userProfile)
     return (
       <p className="p-8" role="status">
@@ -195,7 +178,7 @@ const App: React.FC = () => {
   }
 
   return (
-    <div className="flex flex-col md:flex-row bg-slate-50 h-screen overflow-hidden w-full">
+    <div className="flex flex-col md:flex-row bg-slate-50 h-full overflow-hidden w-full">
       <DisclaimerModal isOpen={disclaimerOpen} onAccept={handleAcceptDisclaimer} />
       <Toast notice={toast} onDismiss={() => setToast(null)} />
 
@@ -208,31 +191,18 @@ const App: React.FC = () => {
         onReturnHome={() => setShowLanding(true)}
       />
 
-      {deferredPrompt && (
-        <div className="hidden md:block fixed top-4 right-6 z-40 no-print">
-          <button
-            type="button"
-            onClick={handleInstallClick}
-            className="inline-flex items-center gap-2 bg-legal-900 hover:bg-legal-800 text-white text-xs font-medium px-3.5 py-2 rounded-md transition-colors cursor-pointer"
-          >
-            <Download className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
-            <span>Install App</span>
-          </button>
-        </div>
-      )}
-
       <CaseContext.Provider value={{ current: workspace.current, update }}>
         <main
           key={workspace.current.id}
-          className="flex flex-col flex-1 min-w-0 h-full overflow-hidden relative w-full"
+          className="flex flex-col flex-1 min-h-0 min-w-0 h-full pb-[60px] md:pb-0 overflow-hidden relative w-full"
         >
-          <div className="no-print bg-white border-b border-slate-200 px-5 py-2 text-sm flex gap-3 items-center">
+          <div className="case-bar no-print bg-white border-b border-slate-200 px-3 md:px-5 py-1 text-sm flex gap-2 items-center">
             <label className="font-medium" htmlFor="active-case">
               Case
             </label>
             <select
               id="active-case"
-              className="max-w-[45%] p-1"
+              className="min-w-0 flex-1 max-w-[55%] rounded-md bg-legal-50 px-2 min-h-10"
               value={workspace.current.id}
               disabled={saving}
               onChange={(e) => switchCase(e.target.value)}
@@ -243,7 +213,7 @@ const App: React.FC = () => {
                 </option>
               ))}
             </select>
-            <button disabled={saving} onClick={() => switchCase('')} className="text-legal-700 underline">
+            <button disabled={saving} onClick={() => switchCase('')} className="text-legal-800 font-semibold ml-auto min-h-11">
               New case
             </button>
           </div>

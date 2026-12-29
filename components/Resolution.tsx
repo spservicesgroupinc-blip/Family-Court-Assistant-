@@ -22,14 +22,14 @@ export default function Resolution({ go, ...chat }: Props) {
     <div className="h-full flex flex-col">
       <nav
         aria-label="Resolution tools"
-        className="no-print flex items-center justify-between border-b border-slate-200 bg-white px-3 sm:px-6 text-xs text-legal-700"
+        className="no-print flex items-center justify-between gap-2 border-b border-slate-200 bg-white px-3 sm:px-6 text-xs text-legal-700"
       >
-        <div className="flex items-center gap-2 sm:gap-5">
+        <div className="flex items-center gap-3 sm:gap-5 overflow-x-auto">
           {modes.map((m) => (
             <button
               key={m}
               aria-pressed={mode === m}
-              className="py-3 border-b-2 border-transparent aria-pressed:border-brass-600 aria-pressed:font-semibold"
+              className="min-h-11 shrink-0 py-3 border-b-2 border-transparent aria-pressed:border-brass-600 aria-pressed:font-semibold"
               onClick={() => setMode(m)}
             >
               {m}
@@ -52,7 +52,7 @@ export default function Resolution({ go, ...chat }: Props) {
         {mode === 'Together' && <Shared go={navigate} />}
         {mode !== 'Coach' && mode !== 'Together' && (
           <div className="h-full overflow-y-auto legal-scroll">
-            <div className="max-w-4xl mx-auto px-6 md:px-10 pb-24">
+            <div className="max-w-4xl mx-auto px-6 md:px-10 pb-9">
               {mode === 'Reply' && (
                 <div className="family">
                   <Composer initial={reply} onChange={setReply} go={navigate} />

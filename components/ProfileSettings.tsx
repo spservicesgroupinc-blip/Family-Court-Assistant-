@@ -39,7 +39,7 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({ profile, onSave, onNo
 
   return (
     <div className="h-full overflow-y-auto legal-scroll">
-      <div className="max-w-6xl mx-auto px-6 md:px-10 py-8 md:py-10 pb-24 md:pb-12">
+      <div className="max-w-6xl mx-auto px-6 md:px-10 py-8 md:py-10 pb-9 md:pb-12">
         <header className="pb-6 border-b border-slate-200 mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
             <p className="text-xs font-medium text-legal-600 mb-2">

@@ -1,5 +1,3 @@
-@font-face{font-family:Newsreader;src:url('../assets/brand/newsreader-600.woff2') format('woff2');font-weight:600;font-display:swap}
-@font-face{font-family:Manrope;src:url('../assets/brand/manrope.woff2') format('woff2');font-weight:400 800;font-display:swap}
 .landing-brand {
   --forest:#173629;
   --ink:#252b28;
@@ -15,8 +13,8 @@
 .brand-header{position:sticky;top:0;z-index:40;background:#f6f3ec;border-bottom:1px solid #dedbd1}
 .brand-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:1536px;padding:0 4.15%;height:clamp(74px,6.8vw,96px);margin:auto}
 .brand-logo{display:flex;align-items:center;gap:9px;color:var(--forest);font:600 29px/1 Newsreader,Georgia,serif;letter-spacing:-1px;white-space:nowrap}
-.brand-logo img{width:36px;height:42px}
-.brand-logo span{padding-top:6px}
+.brand-logo img{width:36px;height:36px}
+.brand-logo span{padding-top:4px}
 .brand-bar nav a{color:#31332e;font-weight:500;font-size:15px}
 .brand-bar nav a:hover{color:var(--forest)}
 .brand-actions{display:flex;align-items:center;gap:16px}
@@ -25,11 +23,14 @@
 .brand-actions button:first-child:hover{background:#fcece8;filter:none}
 .brand-actions button:focus-visible{outline:3px solid var(--forest);outline-offset:3px}
 .brand-actions button:hover{filter:brightness(.91)}
-.intro-wrap{min-height:calc(100svh - clamp(74px,6.8vw,96px));display:grid;align-content:center;padding-block:52px}
+.intro-wrap{display:grid;align-content:center;padding-block:clamp(48px,10svh,120px) 26px}
 .intro-content{width:min(100%,738px);margin:auto}
 .intro-tag{display:inline-flex;align-items:center;gap:9px;color:var(--support);font-size:14px;font-weight:700;letter-spacing:.065em;text-transform:uppercase}
-.intro-title{font:600 clamp(35px,4vw,53px)/1.14 Newsreader,Georgia,serif;color:var(--ink);letter-spacing:-.032em;margin:28px -40px 30px;text-wrap:balance}
+.intro-title{font:600 clamp(35px,4vw,53px)/1.14 Newsreader,Georgia,serif;color:var(--ink);letter-spacing:-.032em;margin:24px -40px 12px;text-wrap:balance}
 .intro-title span,.intro-tag svg{color:var(--forest)}
+.brand-logo strong{font-weight:600;color:#446853}
+.intro-title span{display:block}
+.intro-subtitle{color:var(--support);font-size:clamp(17px,2vw,21px);line-height:1.45;text-wrap:balance;max-width:33em;margin:0 auto 26px}
 .intro-notice{font-size:15px;color:var(--support);line-height:1.5}
 .intro-chat{background:white;border:1px solid var(--chat-edge);box-shadow:0 14px 24px -10px #39352626,0 3px 5px #3935260a;border-radius:15px;padding:10px 17px 16px;transition:box-shadow .18s,border-color .18s}
 .intro-chat:focus-within{border-color:#527961;box-shadow:0 0 0 3px #406b5515,0 12px 24px -12px #253a2c22}
@@ -46,8 +47,8 @@
  .brand-actions{gap:7px}
  .brand-actions button{font-size:14px;padding:0 11px}
  .brand-actions button svg{width:14px}
- .intro-wrap{min-height:auto;padding:clamp(46px,8svh,76px) 0 36px}
- .intro-title{font-size:clamp(31px,8.7vw,42px);line-height:1.12;margin:23px 0 24px}
+ .intro-wrap{min-height:auto;padding:clamp(26px,7svh,76px) 0 20px}
+ .intro-title{font-size:clamp(31px,8.7vw,42px);line-height:1.12;margin:18px 0 10px}
  .intro-tag{font-size:12px;letter-spacing:.05em}
  .intro-chat{padding:9px 12px 12px}
  .intro-chat textarea{font-size:17px;height:95px}
@@ -55,3 +56,14 @@
 @media(max-width:380px){.brand-actions button{padding:0 8px;font-size:13px;gap:4px}.brand-logo{font-size:20px}.brand-bar{padding:0 10px}}
 @media(max-width:355px){.brand-bar{padding:0 7px}.brand-logo{font-size:18px;gap:3px}.brand-logo img{width:23px}.brand-actions{gap:5px}.brand-actions button{padding:0 7px}}
 @media(max-width:480px){.brand-actions .return-label{display:none}}
+@media(max-width:1160px){
+ .brand-bar nav{display:none}
+ .brand-logo strong{display:block}
+ .brand-logo{line-height:.9;font-size:23px}
+}
+@media(max-width:480px){
+ .brand-logo{font-size:20px}
+ .intro-title{font-size:min(9.1vw,42px)}
+ .intro-subtitle{margin-bottom:20px}
+}
+@media(max-width:355px){.brand-logo{font-size:16px}}

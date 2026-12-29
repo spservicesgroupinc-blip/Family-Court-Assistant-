@@ -7,7 +7,7 @@ export function Exit({ icon = false }: { icon?: boolean } = {}) {
   return (
     <button
       type="button"
-      className="text-xs font-semibold underline underline-offset-4"
+      className="text-xs font-semibold underline underline-offset-4 text-[#a02d23] whitespace-nowrap min-h-11"
       onClick={() => {
         sessionStorage.removeItem('landingChat');
         location.replace('https://www.weather.gov/');
@@ -58,7 +58,7 @@ export function Costs() {
   });
   return (
     <section id="costs" className="bg-white rounded-lg p-5 md:p-8 border border-slate-200 my-6">
-      <h2 className="font-serif text-2xl text-legal-900 font-semibold">What could the fight cost?</h2>
+      <h2 className="font-serif text-2xl text-legal-900 font-semibold">Families were never meant to be billable hours.</h2>
       <p className="text-sm text-slate-600 mt-3 max-w-2xl">
         When work is billed by the hour, every round of letters, calls and hearings can add to the bill. In{' '}
         <a

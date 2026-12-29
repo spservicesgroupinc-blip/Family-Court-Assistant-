@@ -26,7 +26,7 @@ const DisclaimerModal: React.FC<DisclaimerModalProps> = ({ isOpen, onAccept }) =
       aria-labelledby="disclaimer-title"
       className="fixed inset-0 z-50 flex items-center justify-center bg-legal-950/60 backdrop-blur-[2px] p-4"
     >
-      <div className="bg-white rounded-lg border border-slate-200 max-w-lg w-full p-6 md:p-8 animate-sheet-enter">
+      <div className="bg-white rounded-lg border border-slate-200 max-w-lg w-full max-h-[90dvh] overflow-y-auto p-6 md:p-8 animate-sheet-enter">
         <p className="text-xs font-medium text-brass-700 mb-2">Pro Se Notice · Indiana Law</p>
         <h2
           id="disclaimer-title"
@@ -36,7 +36,7 @@ const DisclaimerModal: React.FC<DisclaimerModalProps> = ({ isOpen, onAccept }) =
         </h2>
         <div className="space-y-3 text-sm text-slate-600 leading-relaxed mb-6 max-h-64 overflow-y-auto legal-scroll pr-1">
           <p className="text-slate-900 font-medium">
-            SelfRep.AI is not a law firm and does not provide legal advice.
+            Grown Ups Divorce is not a law firm and does not provide legal advice.
           </p>
           <p>
             This workspace uses AI reasoning to assist with Indiana family law research, case file

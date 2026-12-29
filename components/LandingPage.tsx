@@ -17,11 +17,11 @@ interface LandingPageProps {
 const FAQS = [
   {
     q: 'Can I represent myself effectively in Indiana family court?',
-    a: 'Indiana courts allow self-represented (pro se) litigants to file motions, introduce exhibits, and argue statutes directly. Judges expect pro se filings to follow the same Indiana Rules of Trial Procedure as licensed attorneys—SelfRep.AI formats your captions, numbered allegations, and research to meet that standard.',
+    a: 'Indiana courts allow self-represented (pro se) litigants to file motions, introduce exhibits, and argue statutes directly. Judges expect pro se filings to follow the same Indiana Rules of Trial Procedure as licensed attorneys—Grown Ups Divorce formats your captions, numbered allegations, and research to meet that standard.',
   },
   {
-    q: 'Does SelfRep.AI replace a licensed Indiana attorney?',
-    a: 'No. SelfRep.AI is a legal research, case-organization, and drafting workspace—not a law firm. Many parents use it to do the heavy preparation, draft initial filings, and organize exhibits themselves, consulting limited-scope counsel only when a hearing requires courtroom representation.',
+    q: 'Does Grown Ups Divorce replace a licensed Indiana attorney?',
+    a: 'No. Grown Ups Divorce is a legal research, case-organization, and drafting workspace—not a law firm. Many parents use it to do the heavy preparation, draft initial filings, and organize exhibits themselves, consulting limited-scope counsel only when a hearing requires courtroom representation.',
   },
   {
     q: 'Where are my case files and personal details stored?',
@@ -88,8 +88,8 @@ const LandingPage: React.FC<LandingPageProps> = ({ onEnter, onJoin }) => {
             onClick={() => talking && glide(() => setTalking(false))}
             className="brand-logo"
           >
-            <img alt="" src={new URL('../assets/brand/column.svg', import.meta.url).href} />
-            <span>SelfRep.AI</span>
+            <img alt="" src="/grown-ups.svg" />
+            <span>Grown Ups <strong>Divorce</strong></span>
           </a>
 
           <nav
@@ -97,16 +97,16 @@ const LandingPage: React.FC<LandingPageProps> = ({ onEnter, onJoin }) => {
             className={`${talking ? 'hidden' : 'hidden lg:flex'} items-center gap-8 text-sm font-medium text-legal-200`}
           >
             <a
+              href="#overview"
+              className="hover:text-white underline-offset-4 hover:underline transition-colors whitespace-nowrap shrink-0"
+            >
+              How it helps
+            </a>
+            <a
               href="#costs"
               className="hover:text-white underline-offset-4 hover:underline transition-colors whitespace-nowrap shrink-0"
             >
               The Cost
-            </a>
-            <a
-              href="#overview"
-              className="hover:text-white underline-offset-4 hover:underline transition-colors whitespace-nowrap shrink-0"
-            >
-              The Problem
             </a>
             <a
               href="#capabilities"
@@ -171,10 +171,11 @@ const LandingPage: React.FC<LandingPageProps> = ({ onEnter, onJoin }) => {
       <section id="top" className="max-w-4xl mx-auto px-4 md:px-8 pb-8 text-center">
         <div className="intro-wrap">
           <div className="intro-content">
-            <div className="intro-tag"><Sprout size={20} strokeWidth={1.7} aria-hidden="true" />Indiana Family Court Resource</div>
+            <div className="intro-tag"><Sprout size={20} strokeWidth={1.7} aria-hidden="true" />For Indiana parents</div>
             <h1 className="intro-title rise">
-              Let’s figure this out without{' '}<br className="hidden md:block" />spending <span>thousands in legal fees.</span>
+              Why get divorced <span>just to keep fighting?</span>
             </h1>
+            <p className="intro-subtitle">Let the kids be the kids. We’ll help you two settle the rest and move on.</p>
             {started ? (
               <button
                 type="button"
@@ -222,124 +223,32 @@ const LandingPage: React.FC<LandingPageProps> = ({ onEnter, onJoin }) => {
                 </div>
         )}
 
-          <p className="mx-auto max-w-2xl mt-9 md:mt-12 border-t border-slate-200 pt-6 font-serif text-lg md:text-xl text-legal-800 leading-snug [text-wrap:balance]">
-            When lawyers and judges get divorced, how often do they fight over custody or child support in family court?
-          </p>
       </section>
 
-      <div className="max-w-5xl mx-auto px-5 md:px-10 pb-14">
-        <Costs />
-      </div>
-
-      {/* Act II — Structural Incentives (Distinct argument, mobile horizontal swipe track) */}
       <section id="overview" className="bg-white border-y border-slate-200 py-14 md:py-20 px-6 md:px-10">
-        <div className="max-w-7xl mx-auto">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 pb-10 md:pb-14 mb-10 md:mb-14 border-b border-slate-200">
-            <div className="lg:col-span-5">
-              <h2 className="font-serif text-3xl md:text-4xl font-bold text-legal-900 leading-[1.15] tracking-tight [text-wrap:balance]">
-                When division pays the invoices, peace is bad for business.
-              </h2>
-            </div>
-            <div className="lg:col-span-7 flex flex-col justify-center space-y-4 text-slate-700 leading-[1.7] text-base">
-              <p>
-                In almost every other profession, you get paid for solving a problem cleanly.
-                Contested family court runs on inverted math: hourly retainers expand when parents
-                stay locked in battle, and federal Title IV-D reimbursement formulas reward
-                enforcement volume instead of restored co-parenting.
-              </p>
-              <p className="font-medium text-legal-900">
-                Starving that system starts with refusal—refusing to outsource your voice, refusing
-                to buy manufactured outrage, and arriving with black-letter law already in hand.
-              </p>
-            </div>
+        <div className="max-w-5xl mx-auto grid md:grid-cols-2 gap-10 md:gap-16">
+          <div>
+            <h2 className="font-serif text-3xl md:text-4xl text-legal-900 [text-wrap:balance]">Where grown-ups come to settle things.</h2>
+            <p className="mt-4 leading-relaxed text-slate-700">When lawyers bill by the hour, a longer court fight can mean a bigger payday for them and a bigger bill for you. Start here with one decision about the kids, the money or the house.</p>
           </div>
-
-          <MobileSwipeTrack
-            label="System comparison"
-            slideCount={2}
-            desktopGridClass="md:grid-cols-2 md:gap-12"
-          >
-            <div className="w-[84vw] max-w-[340px] md:w-auto md:max-w-none shrink-0 snap-start pt-6 border-t-2 border-slate-300 bg-slate-50/70 md:bg-transparent p-5 md:p-0 rounded-b-lg md:rounded-none">
-              <div className="flex items-baseline justify-between gap-4 mb-5">
-                <h3 className="font-serif text-xl md:text-2xl font-bold text-slate-900">
-                  The Extraction Model
-                </h3>
-              </div>
-              <dl className="divide-y divide-slate-200">
-                <div className="py-4">
-                  <dt className="text-sm font-semibold text-slate-900 mb-1">
-                    Escalation as Overhead
-                  </dt>
-                  <dd className="text-sm md:text-[15px] text-slate-600 leading-relaxed">
-                    Hostile letters, tactical continuances, and petty discovery fights turn routine
-                    scheduling disputes into five-figure balances.
-                  </dd>
-                </div>
-                <div className="py-4">
-                  <dt className="text-sm font-semibold text-slate-900 mb-1">
-                    Title IV-D Throughput
-                  </dt>
-                  <dd className="text-sm md:text-[15px] text-slate-600 leading-relaxed">
-                    Administrative funding streams treat parents as docket metrics and collection
-                    targets rather than mothers and fathers raising children.
-                  </dd>
-                </div>
-                <div className="py-4">
-                  <dt className="text-sm font-semibold text-slate-900 mb-1">
-                    Gatekept Procedure
-                  </dt>
-                  <dd className="text-sm md:text-[15px] text-slate-600 leading-relaxed">
-                    Filing rules, statutory burdens, and appellate precedents remain locked behind
-                    retainers until your savings—and patience—are exhausted.
-                  </dd>
-                </div>
-              </dl>
-            </div>
-
-            <div className="w-[84vw] max-w-[340px] md:w-auto md:max-w-none shrink-0 snap-start pt-6 border-t-2 border-legal-900 bg-legal-50/60 md:bg-transparent p-5 md:p-0 rounded-b-lg md:rounded-none">
-              <div className="flex items-baseline justify-between gap-4 mb-5">
-                <h3 className="font-serif text-xl md:text-2xl font-bold text-legal-900">
-                  Prepared Self-Representation
-                </h3>
-              </div>
-              <dl className="divide-y divide-slate-200">
-                <div className="py-4">
-                  <dt className="text-sm font-semibold text-legal-900 mb-1">
-                    Direct Statutory Grounding
-                  </dt>
-                  <dd className="text-sm md:text-[15px] text-slate-700 leading-relaxed">
-                    Check draft citations against current Indiana statutes and appellate decisions.
-                  </dd>
-                </div>
-                <div className="py-4">
-                  <dt className="text-sm font-semibold text-legal-900 mb-1">
-                    De-Escalation on the Record
-                  </dt>
-                  <dd className="text-sm md:text-[15px] text-slate-700 leading-relaxed">
-                    Draft brief, child-centered settlement offers that remove oxygen from
-                    manufactured conflict and document your good faith before the judge.
-                  </dd>
-                </div>
-                <div className="py-4">
-                  <dt className="text-sm font-semibold text-legal-900 mb-1">
-                    Wealth Kept With Your Kids
-                  </dt>
-                  <dd className="text-sm md:text-[15px] text-slate-700 leading-relaxed">
-                    Organize exhibits, populate Indiana captions, and prepare verified filings
-                    yourself—keeping college funds and household stability intact.
-                  </dd>
-                </div>
-              </dl>
-            </div>
-          </MobileSwipeTrack>
+          <div>
+            <h2 className="font-serif text-3xl md:text-4xl text-legal-900 [text-wrap:balance]">Leave the child’s play to the children.</h2>
+            <p className="mt-4 leading-relaxed text-slate-700">No scorekeeping. No messages passed through the kids. Tell us what happened, and we’ll help you find the next step.</p>
+          </div>
         </div>
       </section>
 
-      {/* Act III — Capabilities (Mobile horizontal swipe track -> Desktop asymmetric bento) */}
+      <div className="max-w-5xl mx-auto px-5 md:px-10 pb-14">
+        <p className="mx-auto max-w-2xl mt-10 text-center font-serif text-lg md:text-xl text-legal-800 leading-snug [text-wrap:balance]">
+          When lawyers and judges get divorced, how often do they fight over custody or child support in family court?
+        </p>
+        <Costs />
+      </div>
+
       <section id="capabilities" className="max-w-7xl mx-auto px-6 md:px-10 py-14 md:py-20">
         <div className="max-w-2xl mb-10 md:mb-14">
           <h2 className="font-serif text-3xl md:text-4xl font-bold text-legal-900 tracking-tight [text-wrap:balance]">
-            Four disciplines that take the mystery out of Indiana court.
+            If you need to go to court, come prepared.
           </h2>
         </div>
 
@@ -541,11 +450,10 @@ const LandingPage: React.FC<LandingPageProps> = ({ onEnter, onJoin }) => {
         <div className="max-w-4xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-8">
           <div>
             <h2 className="font-serif text-2xl md:text-3xl font-bold text-legal-900 tracking-tight [text-wrap:balance] mb-2.5">
-              Keep your children&apos;s future off someone else&apos;s invoice.
+              One of you can go first.
             </h2>
             <p className="text-base text-slate-600 max-w-xl leading-relaxed">
-              Step out of the conflict economy. Organize your facts, master the Indiana statutes
-              governing your home, and advocate for your family with clarity.
+              You can start on your own, even if you never married. Invite the other parent only if it’s safe and allowed.
             </p>
           </div>
           <button
@@ -562,7 +470,7 @@ const LandingPage: React.FC<LandingPageProps> = ({ onEnter, onJoin }) => {
       {/* Quiet Footer */}
       <footer className="bg-slate-50 border-t border-slate-200 py-8 px-6 md:px-10">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 text-center sm:text-left">
-          <p>SelfRep.AI · Indiana Family Law Pro Se Workspace</p>
+          <p>Grown Ups Divorce · Indiana divorce and co-parenting</p>
           <p>Legal information and drafting workspace only — not legal advice.</p>
         </div>
       </footer>

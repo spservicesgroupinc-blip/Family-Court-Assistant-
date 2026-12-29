@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "selfrep.ai",
+      "name": "grown-ups-divorce",
       "dependencies": {
         "@neondatabase/serverless": "^1.2.2",
         "@tailwindcss/vite": "^4.3.5",

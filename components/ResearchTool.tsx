@@ -100,7 +100,7 @@ const ResearchTool: React.FC<ResearchToolProps> = ({ onSave, onNotify }) => {
 
   return (
     <div className="h-full overflow-y-auto legal-scroll">
-      <div className="max-w-5xl mx-auto px-6 md:px-10 py-8 md:py-10 pb-24 md:pb-12 flex flex-col min-h-full">
+      <div className="max-w-5xl mx-auto px-6 md:px-10 py-8 md:py-10 pb-9 md:pb-12 flex flex-col min-h-full">
         <header className="pb-6 border-b border-slate-200 mb-6 no-print">
           <p className="text-xs font-medium text-legal-600 mb-2">
             Indiana Code Title 31 · Appellate &amp; Legislative Tracking

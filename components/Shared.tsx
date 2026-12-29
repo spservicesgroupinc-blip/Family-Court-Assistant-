@@ -411,7 +411,7 @@ export default function Shared({ go }: { go: Go }) {
   };
   return (
     <div className="h-full overflow-auto">
-      <div className="family mx-auto max-w-3xl px-5 py-7 pb-28">
+      <div className="family mx-auto max-w-3xl px-5 py-7 pb-10">
         <h1 className="font-serif text-3xl text-legal-900 font-semibold mb-4">Work together</h1>
         {error && (
           <p className="sticky top-0 bg-red-50 text-red-900 p-3 z-[55]" role="alert">

@@ -188,7 +188,7 @@ const FileManager: React.FC<FileManagerProps> = ({
         </div>
       )}
 
-      <div className="max-w-6xl mx-auto px-6 md:px-10 py-8 md:py-10 pb-24 md:pb-12">
+      <div className="max-w-6xl mx-auto px-6 md:px-10 py-8 md:py-10 pb-9 md:pb-12">
         {/* Header */}
         <header className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-slate-200 mb-6">
           <div>

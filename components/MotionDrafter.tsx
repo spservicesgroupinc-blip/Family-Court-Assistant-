@@ -140,7 +140,7 @@ const MotionDrafter: React.FC<MotionDrafterProps> = ({ files, profile, onSave, o
   };
 
   return (
-    <div className="flex flex-col md:flex-row h-full pb-[60px] md:pb-0">
+    <div className="flex flex-col md:flex-row h-full">
       {/* Mobile Segmented Switcher */}
       <div className="md:hidden flex border-b border-slate-200 bg-white px-4 pt-2 gap-4 shrink-0 no-print">
         <button
@@ -167,7 +167,7 @@ const MotionDrafter: React.FC<MotionDrafterProps> = ({ files, profile, onSave, o
 
       {/* Left Column: Structured Drafting Controls */}
       <div
-        className={`w-full md:w-[400px] lg:w-[430px] shrink-0 border-r border-slate-200 bg-white overflow-y-auto legal-scroll p-6 no-print ${
+        className={`w-full md:w-[340px] lg:w-[430px] shrink-0 border-r border-slate-200 bg-white overflow-y-auto legal-scroll p-6 no-print ${
           activeTab === 'edit' ? 'block' : 'hidden md:block'
         }`}
       >
@@ -207,7 +207,7 @@ const MotionDrafter: React.FC<MotionDrafterProps> = ({ files, profile, onSave, o
                   key={preset.label}
                   type="button"
                   onClick={() => applyPreset(preset.topic, preset.promptHint)}
-                  className={`px-3 py-2 text-left text-xs font-medium rounded-md border transition-colors whitespace-nowrap truncate cursor-pointer ${
+                  className={`px-3 py-2 text-left text-xs font-medium rounded-md border transition-colors min-h-11 whitespace-normal break-words cursor-pointer ${
                     topic === preset.topic
                       ? 'bg-legal-50 border-legal-500 text-legal-900'
                       : 'bg-slate-50 border-slate-200 text-slate-700 hover:border-slate-300'

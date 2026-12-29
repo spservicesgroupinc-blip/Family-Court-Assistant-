@@ -32,8 +32,26 @@ const DashboardView: React.FC<DashboardViewProps> = ({
     ctaLabel: string;
   }[] = [
     {
-      id: 'drafting',
+      id: 'assistant',
       index: '01',
+      title: 'Work through a disagreement',
+      description:
+        'Talk it through privately, write a calmer reply or work on a proposal together.',
+      meta: 'Parenting and communication',
+      ctaLabel: 'Start with one issue',
+    },
+    {
+      id: 'research',
+      index: '02',
+      title: 'Research Indiana law',
+      description:
+        'Explore Indiana statutes and appellate rulings. Paid GLM Legal adds live search.',
+      meta: 'Indiana Code & Appellate',
+      ctaLabel: 'Open Legal Research',
+    },
+    {
+      id: 'drafting',
+      index: '03',
       title: 'Draft a Court Motion',
       description:
         'Generate court-formatted Indiana pleadings with numbered allegations, statutory authority, and a pro se verification block.',
@@ -41,27 +59,9 @@ const DashboardView: React.FC<DashboardViewProps> = ({
       ctaLabel: 'Open Motion Drafter',
     },
     {
-      id: 'research',
-      index: '02',
-      title: 'Deep Legal Research',
-      description:
-        'Explore Indiana statutes and appellate rulings. Paid GLM Legal adds live search.',
-      meta: 'Indiana Code & Appellate',
-      ctaLabel: 'Open Legal Research',
-    },
-    {
-      id: 'assistant',
-      index: '03',
-      title: 'Conflict Resolution Center',
-      description:
-        'Draft calm BIFF communications and structured settlement proposals grounded in your uploaded case records.',
-      meta: 'Mediation & BIFF scripts',
-      ctaLabel: 'Open Resolution Center',
-    },
-    {
       id: 'files',
       index: '04',
-      title: 'Case File Repository',
+      title: 'Organize your files',
       description:
         'Upload documents and review the timeline. Select evidence separately for each request.',
       meta: `${files.length} ${files.length === 1 ? 'document' : 'documents'} saved`,
@@ -71,27 +71,26 @@ const DashboardView: React.FC<DashboardViewProps> = ({
 
   return (
     <div className="h-full overflow-y-auto legal-scroll">
-      <div className="max-w-6xl mx-auto px-6 md:px-10 py-8 md:py-10 pb-24 md:pb-12 space-y-10">
+      <div className="max-w-6xl mx-auto px-6 md:px-10 py-8 md:py-10 pb-9 md:pb-12 space-y-10">
         {/* Top Case Header & Caption Readiness */}
         <header className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-slate-200">
           <div>
             <p className="text-xs font-medium text-legal-600 mb-2">
-              Indiana Family Law · Pro Se Workspace
+              Grown Ups Divorce · Indiana
             </p>
             <h1 className="font-serif text-3xl md:text-4xl font-bold text-legal-900 tracking-tight">
-              Case Overview
+              Your workspace
             </h1>
             <p className="text-sm md:text-base text-slate-600 mt-2 max-w-2xl">
-              Organize your record, verify current Indiana statutes, and prepare disciplined
-              filings or settlement proposals.
+              Start with one decision. Work through it privately, prepare a reply or invite the other parent when it’s safe.
             </p>
           </div>
 
           <div className="flex flex-col sm:flex-row sm:items-center gap-4 shrink-0">
             <div className="text-left sm:text-right">
-              <p className="text-xs text-slate-500">Active Cause Caption</p>
+              <p className="text-xs text-slate-500">Court case number</p>
               <p className="font-mono text-sm font-medium text-legal-900 tabular-nums">
-                {profile.causeNumber.trim() || 'Not configured'}
+                {profile.causeNumber.trim() || 'None added'}
                 {profile.county.trim() ? ` · ${profile.county.trim()} County` : ''}
               </p>
             </div>
@@ -112,18 +111,18 @@ const DashboardView: React.FC<DashboardViewProps> = ({
               id="workspace-tools-heading"
               className="font-serif text-xl font-bold text-legal-900"
             >
-              Workspace Tools
+              What would help today?
             </h2>
-            <span className="text-xs text-slate-500">Select a module to begin</span>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {actions.map((item) => (
               <button
                 key={item.id}
+                data-tool={item.id}
                 type="button"
                 onClick={() => onViewChange(item.id)}
-                className="group text-left bg-white p-6 rounded-lg border border-slate-200 hover:border-legal-400 active:scale-[0.995] transition-all duration-150 flex flex-col justify-between cursor-pointer"
+                className="group text-left bg-white p-5 md:p-6 rounded-lg border border-slate-200 hover:border-legal-400 active:scale-[0.995] transition-all duration-150 flex flex-col justify-between cursor-pointer"
               >
                 <div>
                   <div className="flex items-baseline justify-between gap-4 mb-3">

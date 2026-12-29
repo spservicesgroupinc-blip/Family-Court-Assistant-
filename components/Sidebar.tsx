@@ -51,17 +51,17 @@ const Sidebar: React.FC<SidebarProps> = ({
   return (
     <>
       {/* Desktop / Tablet Sidebar */}
-      <aside className="hidden md:flex md:w-20 lg:w-64 bg-legal-900 text-white flex-col justify-between h-full shrink-0 border-r border-legal-800 no-print">
+      <aside className="hidden md:flex md:w-20 lg:w-64 overflow-y-auto legal-scroll bg-legal-900 text-white flex-col justify-between h-full shrink-0 border-r border-legal-800 no-print">
         <div>
-          <div className="h-16 px-4 lg:px-6 flex items-center justify-center lg:justify-between border-b border-legal-800">
+          <div className="h-16 px-4 lg:px-4 flex items-center justify-center lg:justify-between border-b border-legal-800">
             <button
               type="button"
               onClick={onReturnHome}
               title="Return to landing overview"
-              className="font-serif text-lg font-semibold tracking-tight text-white hover:text-brass-200 transition-colors whitespace-nowrap cursor-pointer"
+              className="flex gap-2.5 items-center text-left leading-none font-serif text-xl font-semibold tracking-tight text-white hover:text-brass-200 transition-colors whitespace-nowrap cursor-pointer"
             >
-              <span className="hidden lg:inline">SelfRep.AI</span>
-              <span className="lg:hidden">SR</span>
+              <img src="/grown-ups.svg" alt="" width="32" className="bg-white rounded-xl p-0.5" />
+              <span className="sr-only lg:not-sr-only">Grown Ups <span className="block text-legal-200">Divorce</span></span>
             </button>
             <button
               type="button"
@@ -146,7 +146,7 @@ const Sidebar: React.FC<SidebarProps> = ({
       {/* Mobile Bottom Navigation Bar (height 60px <= 15% viewport cap) */}
       <nav
         aria-label="Mobile workspace navigation"
-        className="md:hidden fixed bottom-0 left-0 right-0 h-[60px] bg-legal-900 text-legal-300 flex items-center justify-around px-1 z-40 border-t border-legal-800 pb-[env(safe-area-inset-bottom)] no-print"
+        className="md:hidden fixed bottom-0 left-0 right-0 h-[calc(60px+env(safe-area-inset-bottom))] bg-legal-900 text-legal-300 flex items-center justify-around px-1 z-40 border-t border-legal-800 pb-[env(safe-area-inset-bottom)] no-print"
       >
         {tabs.map((item) => {
           const Icon = item.icon;
@@ -187,7 +187,7 @@ const Sidebar: React.FC<SidebarProps> = ({
           {(close) => (
             <div className="min-h-full flex flex-col bg-legal-900 text-white p-4">
               <div className="flex items-center justify-between pl-3 mb-4">
-                <span className="font-serif text-lg font-semibold">SelfRep.AI</span>
+                <span className="flex items-center gap-2 font-serif text-lg font-semibold"><img src="/grown-ups.svg" alt="" width="32" className="bg-white rounded-xl p-0.5" />Grown Ups Divorce</span>
                 <button
                   type="button"
                   aria-label="Close menu"
