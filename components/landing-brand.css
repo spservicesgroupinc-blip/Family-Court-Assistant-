@@ -149,9 +149,10 @@
 .chat-photo .intro-chat, .cost-photo #fee-comparison { color: var(--ink); }
 .chat-photo [role="group"] { margin: 0; display: grid; grid-template-columns: 1fr 1fr; max-width: none; }
 .cost-photo .photo-words { width: min(58%, 690px); }
-.cost-photo #fee-comparison { margin: 0; background: #fffdf8fa; }
+.cost-photo #fee-comparison { margin: 14px 0 0; background: #fffdf8fa; }
 .cost-note { padding-top: 18px; }
-.cost-note summary { font-weight: 700; }
+.cost-note summary { font-weight: 700; min-height: 44px; display: flex; align-items: center; cursor: pointer; text-decoration: underline; text-underline-offset: 5px; }
+.photo-section .price-note { font-size: 15px; }
 .photo-links, .photo-steps { margin-top: 26px; border-top: 1px solid #ffffff60; }
 .photo-links > button, .photo-links > div, .photo-steps li { border-bottom: 1px solid #ffffff60; }
 .photo-links button, .scene-link { display: flex; align-items: center; gap: 18px; color: white; text-align: left; min-height: 48px; }

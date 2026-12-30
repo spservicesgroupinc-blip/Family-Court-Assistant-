@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import ChatInterface from './ChatInterface';
 import Shared, { Composer } from './Shared';
 import { Costs, Exit, Safety } from './FamilyStart';
+import Pricing from './Pricing';
 import type { CaseFile, ViewMode } from '../types';
 import './resolution.css';
 
@@ -58,7 +59,14 @@ export default function Resolution({ go, ...chat }: Props) {
                   <Composer initial={reply} onChange={setReply} go={navigate} />
                 </div>
               )}
-              {mode === 'Costs' && <Costs />}
+              {mode === 'Costs' && (
+                <>
+                  <section className="prices pt-8">
+                    <Pricing />
+                  </section>
+                  <Costs />
+                </>
+              )}
               {mode === 'Safety' && <Safety go={navigate} expanded />}
             </div>
           </div>

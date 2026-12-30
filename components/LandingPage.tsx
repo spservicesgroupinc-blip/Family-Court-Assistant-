@@ -7,6 +7,7 @@ import { SITUATIONS } from '../constants';
 import { Costs, Exit } from './FamilyStart';
 import JoinDialog from './JoinDialog';
 import PhotoSection from './PhotoSection';
+import Pricing from './Pricing';
 import LandingChat, { CHAT_KEY, MessageBox, storedConversation, type Conversation } from './LandingChat';
 const chatPhoto = new URL('../assets/brand/chat.webp', import.meta.url).href;
 const costPhoto = new URL('../assets/brand/cost.webp', import.meta.url).href;
@@ -268,9 +269,11 @@ const LandingPage: React.FC<LandingPageProps> = ({ onEnter, onJoin }) => {
       </PhotoSection>
 
       <PhotoSection id="costs" photo={costPhoto} words="right" className="cost-photo">
-        <Costs id="fee-comparison" />
+        <Pricing />
+        <a className="scene-link" href="#start">Talk it through <ArrowRight aria-hidden="true" size={18} /></a>
         <details className="cost-note">
-          <summary>Where grown-ups come to settle things.</summary>
+          <summary>See what fighting it out could cost</summary>
+          <Costs id="fee-comparison" />
           <p>When lawyers bill by the hour, a longer court fight can mean a bigger payday for them and a bigger bill for you.</p>
           <p>When lawyers and judges get divorced, how often do they fight over custody or child support in family court?</p>
         </details>
