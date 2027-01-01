@@ -232,7 +232,7 @@ const LandingPage: React.FC<LandingPageProps> = ({ onEnter, onJoin }) => {
                   rows={3}
                 />
                 <p className="intro-notice mt-3 font-medium [text-wrap:balance]">
-                  Not legal advice · Messages go to OpenRouter and its AI providers.
+                  Not legal advice.
                 </p>
               </>
             )}
