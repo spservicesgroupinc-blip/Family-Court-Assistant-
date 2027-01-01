@@ -3,6 +3,7 @@ import { flushSync } from 'react-dom';
 import './landing-brand.css';
 import { ArrowRight, ChevronDown, Sprout } from 'lucide-react';
 import type { ChatMessage, Situation, ViewMode } from '../types';
+import type { AuthSessionResult } from '../services/authService';
 import { SITUATIONS } from '../constants';
 import { Costs, Exit } from './FamilyStart';
 import JoinDialog from './JoinDialog';
@@ -17,7 +18,7 @@ const faqPhoto = new URL('../assets/brand/faq.webp', import.meta.url).href;
 
 interface LandingPageProps {
   onEnter: (initialView?: ViewMode) => void;
-  onJoin: (messages: ChatMessage[], situation?: Situation) => Promise<void>;
+  onJoin: (messages: ChatMessage[], situation?: Situation, authResult?: AuthSessionResult) => Promise<void>;
 }
 
 const FAQS = [
@@ -176,8 +177,8 @@ const LandingPage: React.FC<LandingPageProps> = ({ onEnter, onJoin }) => {
           situation={conversation.situation}
           hasConversation={conversation.messages.length > 0}
           onClose={() => setJoining(null)}
-          onJoined={async (situation) => {
-            await onJoin(conversation.messages, situation);
+          onJoined={async (situation, authResult) => {
+            await onJoin(conversation.messages, situation, authResult);
             sessionStorage.removeItem(CHAT_KEY);
           }}
         />

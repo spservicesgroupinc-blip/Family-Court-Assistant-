@@ -8,7 +8,7 @@ import { FileCategoryFilter, countWords, filterCaseFiles, formatShortDate } from
 
 interface FileManagerProps {
   files: CaseFile[];
-  onUpload: (file: CaseFile) => Promise<boolean>;
+  onUpload: (file: CaseFile, rawFile?: File) => Promise<boolean>;
   onDelete: (id: string) => Promise<boolean>;
   onNotify: (tone: 'success' | 'error' | 'info', message: string) => void;
   initialSelectedFileId?: string | null;
@@ -72,7 +72,7 @@ const FileManager: React.FC<FileManagerProps> = ({
         onNotify('info', 'This text is already in Case Files.');
         return;
       }
-      if (await onUpload(extracted)) {
+      if (await onUpload({ ...extracted, mimeType: file.type || 'text/plain', sizeBytes: file.size }, file)) {
         onNotify('success', 'Document added. Check the extracted text before use.');
         if (extracted.warning) setSelectedFile(extracted);
       }
@@ -330,6 +330,14 @@ const FileManager: React.FC<FileManagerProps> = ({
                       </span>
                       <span aria-hidden="true"> · </span>
                       <span className="font-mono tabular-nums">{formatShortDate(file.dateAdded)}</span>
+                      {file.driveFileId && (
+                        <>
+                          <span aria-hidden="true"> · </span>
+                          <span className="text-legal-700 font-medium">
+                            {file.driveUrl ? 'In Drive' : 'Synced'}
+                          </span>
+                        </>
+                      )}
                     </p>
                   </button>
 
@@ -353,6 +361,16 @@ const FileManager: React.FC<FileManagerProps> = ({
                       </div>
                     ) : (
                       <>
+                        {file.driveUrl && (
+                          <a
+                            href={file.driveUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="px-3 py-1.5 text-xs font-medium text-legal-800 bg-white border border-slate-300 hover:border-legal-500 rounded-md transition-colors"
+                          >
+                            Drive
+                          </a>
+                        )}
                         <button
                           type="button"
                           onClick={() => setSelectedFile(file)}

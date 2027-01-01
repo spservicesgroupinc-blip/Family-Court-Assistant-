@@ -72,3 +72,68 @@ export async function writeCase(next: Workspace) {
     db.close();
   }
 }
+
+export async function getAllCases(): Promise<Workspace[]> {
+  const db = await database();
+  try {
+    return (await db.getAll('cases')) as Workspace[];
+  } finally {
+    db.close();
+  }
+}
+
+/**
+ * Hydrates cases downloaded from Google Apps Script / Drive into local IndexedDB,
+ * resolving any name collisions safely and selecting the most recently updated cloud case.
+ */
+export async function mergeCloudCases(cloudCases: Workspace[]): Promise<string | null> {
+  if (!cloudCases.length) return null;
+  const db = await database();
+  try {
+    const tx = db.transaction('cases', 'readwrite');
+    const existingAll = (await tx.store.getAll()) as Workspace[];
+    const byId = new Map(existingAll.map((c) => [c.id, c]));
+    const usedNames = new Map(existingAll.map((c) => [c.name.toLowerCase(), c.id]));
+
+    let firstSyncedId: string | null = null;
+    for (const remote of cloudCases) {
+      if (!remote?.id) continue;
+      const local = byId.get(remote.id);
+      if (local && local.revision > remote.revision) {
+        if (!firstSyncedId) firstSyncedId = local.id;
+        continue;
+      }
+      let safeName = String(remote.name || 'Synced case').trim() || 'Synced case';
+      const ownerOfName = usedNames.get(safeName.toLowerCase());
+      if (ownerOfName && ownerOfName !== remote.id) {
+        let suffix = 2;
+        while (usedNames.has(`${safeName} (${suffix})`.toLowerCase())) suffix++;
+        safeName = `${safeName} (${suffix})`;
+      }
+      usedNames.set(safeName.toLowerCase(), remote.id);
+      const merged: Workspace = {
+        id: remote.id,
+        name: safeName,
+        situation: remote.situation,
+        revision: Number(remote.revision || 0),
+        files: Array.isArray(remote.files) ? remote.files : [],
+        notes: Array.isArray(remote.notes) ? remote.notes : [],
+        messages: Array.isArray(remote.messages) ? remote.messages : [],
+        profile: {
+          fullName: remote.profile?.fullName ?? '',
+          opponentName: remote.profile?.opponentName ?? '',
+          county: remote.profile?.county ?? '',
+          children: remote.profile?.children ?? '',
+          causeNumber: remote.profile?.causeNumber ?? '',
+          role: remote.profile?.role === 'Respondent' ? 'Respondent' : 'Petitioner',
+        },
+      };
+      await tx.store.put(merged);
+      if (!firstSyncedId) firstSyncedId = merged.id;
+    }
+    await tx.done;
+    return firstSyncedId;
+  } finally {
+    db.close();
+  }
+}

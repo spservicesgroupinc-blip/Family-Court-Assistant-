@@ -9,6 +9,10 @@ export interface CaseFile {
   model?: string;
   references?: string;
   reviewed?: boolean;
+  driveFileId?: string;
+  driveUrl?: string;
+  mimeType?: string;
+  sizeBytes?: number;
 }
 
 export interface ChatMessage {
@@ -30,7 +34,34 @@ export interface UserProfile {
   role: 'Petitioner' | 'Respondent';
 }
 
-export type ViewMode = 'dashboard' | 'assistant' | 'research' | 'drafting' | 'files' | 'profile';
+export type ViewMode = 'dashboard' | 'assistant' | 'research' | 'drafting' | 'files' | 'profile' | 'account';
+
+export type StorageBackendMode = 'google-apps-script' | 'preview';
+
+export interface AccountUser {
+  userId: string;
+  email: string;
+  username: string;
+  displayName: string;
+  driveFolderId: string;
+  driveFolderUrl: string;
+  createdAt: string;
+  lastLoginAt: string;
+}
+
+export interface CloudDocumentRecord {
+  docId: string;
+  caseId: string;
+  name: string;
+  docType: string;
+  driveFileId: string;
+  driveUrl: string;
+  mimeType: string;
+  sizeBytes: number;
+  wordCount: number;
+  dateAdded: number;
+  origin?: string;
+}
 
 export interface ResearchResult {
   query: string;
